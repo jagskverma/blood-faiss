@@ -1,0 +1,38 @@
+namespace files
+
+pub extern service Input {
+    fn open(@ptr path:[u8],@ptr mode:[u8]) -> u64 = "fopen";
+    fn read(@ptr mut dst:[f32],size:u64,count:u64,file:u64) -> u64 = "fread";
+    fn get(file:u64) -> i32 = "fgetc";
+    fn close(file:u64) -> i32 = "fclose";
+}
+
+pub fn load(path:str,n:u64) -> Vec<f32> needs { Input,std.sys.Stdio,std.sys.Process } {
+    let f=Input.open("$path\0","rb\0")
+    if f==0 {
+        std.sys.Stdio.eprintln("Cannot open $path")
+        std.sys.Process.exit(2)
+    }
+    let x=Vec.filled(n,0.0f32)
+    let valid=(n==0 || Input.read(mut x,4,n,f)==n) && Input.get(f)==-1
+    assert Input.close(f)==0
+    if !valid {
+        std.sys.Stdio.eprintln("Expected exactly $n float32 values in $path")
+        std.sys.Process.exit(2)
+    }
+    x
+}
+
+pub fn arg(i:u64) -> str needs { std.sys.Env } { std.sys.Env.arg(i) ?? "" }
+pub fn number(i:u64) -> u64 needs { std.sys.Env } { std.num.parse_u64(arg(i)) ?? 0u64 }
+pub fn metric(s:str) -> flat.Metric {
+    if s=="ip" { return .IP }
+    assert s=="l2"
+    .L2
+}
+pub fn path(s:str) -> flat.Path {
+    if s=="blas" { return .Blas }
+    if s=="scalar" { return .Scalar }
+    assert s=="direct"
+    .Direct
+}

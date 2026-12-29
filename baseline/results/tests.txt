@@ -1,0 +1,21 @@
+mkdir -p build
+blood --db build/db build cli.main --release --opt 3 -o build/flat
+ok: built cli.main -> build/flat
+mkdir -p build
+blood --db build/db build cli.main --release --opt 3 -o build/flat
+ok: built cli.main -> build/flat
+blood --db build/db test --release
+ok listed=0 picked=4 executed=4 passed=4 failed=0 skipped=0 refused=0
+./build/flat
+query,rank,id,score
+0,1,2,0.0
+0,2,0,1.0
+1,1,1,0.040000018
+1,2,2,3.2399998
+usage: flat l2|ip scalar|direct|blas D NB NQ K database.f32 queries.f32
+usage: flat l2|ip scalar|direct|blas D NB NQ K database.f32 queries.f32
+usage: flat l2|ip scalar|direct|blas D NB NQ K database.f32 queries.f32
+Expected exactly 8 float32 values in build/demo.x
+Expected exactly 4 float32 values in build/demo.x
+usage: flat l2|ip scalar|direct|blas D NB NQ K database.f32 queries.f32
+CLI empty, malformed and size checks passed

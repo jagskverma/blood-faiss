@@ -1,0 +1,38 @@
+// The cutoff can only decrease. Compare eight scores at once, then visit
+// matching lanes in insertion order, rechecking after every heap update.
+priv fn select_row(row:[f32],bn:[f32],bias:f32,ip:bool,s:u64,mut ds:[f32],mut ids:[i64]) {
+    let cut=ds[0]
+    let k=ds.len()
+    let j=0u64
+    let q=std.simd.f32x8.splat(bias)
+    while j+8<=row.len() {
+        let scores=std.simd.f32x8.load_slice(row,j)
+        if !ip { scores=scores+(q+std.simd.f32x8.load_slice(bn,s+j)) }
+        let limit8=std.simd.f32x8.splat(cut)
+        let mask=std.simd.boolx8.bitmask(scores<limit8)
+        if ids[0]==-1 { mask=255 }
+        if mask!=0 {
+            let lanes=std.simd.f32x8.to_array(scores)
+            while mask!=0 {
+                let lane=mask.trailing_zeros().to_u64()
+                let x=lanes[lane]
+                if !ip && x<0.0 { x=0.0 }
+                if x<cut || (x==cut && ids[0]==-1) {
+                    sink(mut ds,mut ids,k,x,(s+j+lane).to_i64())
+                    cut=ds[0]
+                }
+                mask=mask&(mask-1)
+            }
+        }
+        j+=8
+    }
+    while j<row.len() {
+        let x=row[j]
+        if !ip { x+=bias+bn[s+j]; if x<0.0 { x=0.0 } }
+        if x<cut || (x==cut && ids[0]==-1) {
+            sink(mut ds,mut ids,k,x,(s+j).to_i64())
+            cut=ds[0]
+        }
+        j+=1
+    }
+}

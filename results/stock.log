@@ -1,0 +1,6 @@
+Tue Dec 29 11:06:42 UTC 2026
+./build/lab quiet
+18.5,0,45.10000000000001
+test "$(git -C build/upstream rev-parse HEAD)" = 44f29b1cbd60a48af764a37d2eacf3fbe3bd004f
+.venv/bin/python -u build/upstream/benchs/bench_index_flat.py > results/stock.txt 2> results/stock.stderr
+Tue Dec 29 11:07:00 UTC 2026

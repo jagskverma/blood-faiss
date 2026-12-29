@@ -1,0 +1,100 @@
+Tue Dec 29 12:54:34 UTC 2026
+mkdir -p build/runner results
+cp flat.blood files.blood bench/idle.blood bench/lab.blood bench/load.blood bench/package.blood bench/worker.blood build/runner/
+cd build/runner && blood --db ../labdb build lab.main --release --opt 3 -o ../lab
+ok: built lab.main -> ../lab
+mkdir -p results/native
+./build/lab native
+Native preflight passed
+Native round 1/8
+Waiting for 90% idle, host busy 15.705765407554665%
+Waiting for 90% idle, host busy 13.833992094861657%
+Waiting for 90% idle, host busy 15.200000000000003%
+Waiting for 90% idle, host busy 18.886679920477135%
+Waiting for 90% idle, host busy 18.236472945891776%
+Waiting for 90% idle, host busy 28.200000000000003%
+Waiting for 90% idle, host busy 14.171656686626747%
+Waiting for 90% idle, host busy 19.920318725099605%
+Waiting for 90% idle, host busy 13.97205588822355%
+Waiting for 90% idle, host busy 15.968063872255485%
+Waiting for 90% idle, host busy 11.507936507936506%
+Waiting for 90% idle, host busy 23.913043478260875%
+Waiting for 90% idle, host busy 12.623274161735694%
+Waiting for 90% idle, host busy 10.400000000000006%
+Waiting for 90% idle, host busy 11.904761904761898%
+Waiting for 90% idle, host busy 12.896825396825392%
+Waiting for 90% idle, host busy 26.052104208416836%
+Waiting for 90% idle, host busy 11.576846307385225%
+Waiting for 90% idle, host busy 19.322709163346616%
+Waiting for 90% idle, host busy 18.98989898989899%
+Waiting for 90% idle, host busy 13.717693836978128%
+Waiting for 90% idle, host busy 11.111111111111114%
+Waiting for 90% idle, host busy 10.220440881763523%
+Waiting for 90% idle, host busy 12.974051896207584%
+Waiting for 90% idle, host busy 16.799999999999997%
+Native round 2/8
+Waiting for 90% idle, host busy 17.034068136272552%
+Waiting for 90% idle, host busy 11.75298804780877%
+Waiting for 90% idle, host busy 10.35856573705179%
+Waiting for 90% idle, host busy 10.756972111553779%
+Waiting for 90% idle, host busy 13.545816733067724%
+Waiting for 90% idle, host busy 11.332007952286276%
+Waiting for 90% idle, host busy 11.823647294589179%
+Waiting for 90% idle, host busy 15.36926147704591%
+Waiting for 90% idle, host busy 10.95617529880478%
+Native round 3/8
+Waiting for 90% idle, host busy 11.75298804780877%
+Waiting for 90% idle, host busy 10.379241516966061%
+Waiting for 90% idle, host busy 10.536779324055672%
+Native round 4/8
+Waiting for 90% idle, host busy 11.400000000000006%
+Waiting for 90% idle, host busy 27.510040160642575%
+Waiting for 90% idle, host busy 15.506958250497021%
+Waiting for 90% idle, host busy 13.147410358565736%
+Waiting for 90% idle, host busy 13.095238095238102%
+Waiting for 90% idle, host busy 11.530815109343933%
+Waiting for 90% idle, host busy 11.155378486055781%
+Waiting for 90% idle, host busy 10.714285714285708%
+Waiting for 90% idle, host busy 23.366336633663366%
+Waiting for 90% idle, host busy 28.13765182186235%
+Native round 5/8
+Waiting for 90% idle, host busy 10.642570281124492%
+Waiting for 90% idle, host busy 12.079207920792072%
+Waiting for 90% idle, host busy 21.556886227544908%
+Waiting for 90% idle, host busy 12.127236580516893%
+Waiting for 90% idle, host busy 11.354581673306768%
+Waiting for 90% idle, host busy 17.85714285714286%
+Waiting for 90% idle, host busy 10.934393638170974%
+Waiting for 90% idle, host busy 14.257425742574256%
+Waiting for 90% idle, host busy 10.934393638170974%
+Waiting for 90% idle, host busy 25.697211155378483%
+Waiting for 90% idle, host busy 11.155378486055781%
+Native round 6/8
+Waiting for 90% idle, host busy 14.45544554455445%
+Waiting for 90% idle, host busy 10.515873015873012%
+Waiting for 90% idle, host busy 11.507936507936506%
+Waiting for 90% idle, host busy 11.30952380952381%
+Waiting for 90% idle, host busy 10.159362549800804%
+Waiting for 90% idle, host busy 17.96407185628742%
+Waiting for 90% idle, host busy 11.637080867850102%
+Native round 7/8
+Waiting for 90% idle, host busy 10.735586481113316%
+Waiting for 90% idle, host busy 14.285714285714292%
+Waiting for 90% idle, host busy 10.35856573705179%
+Waiting for 90% idle, host busy 10.536779324055672%
+Waiting for 90% idle, host busy 10.040160642570285%
+Waiting for 90% idle, host busy 10.515873015873012%
+Waiting for 90% idle, host busy 12.055335968379453%
+Waiting for 90% idle, host busy 11.354581673306768%
+Waiting for 90% idle, host busy 11.799999999999997%
+Waiting for 90% idle, host busy 11.706349206349202%
+Waiting for 90% idle, host busy 13.267326732673268%
+Waiting for 90% idle, host busy 11.089108910891085%
+Native round 8/8
+Waiting for 90% idle, host busy 10.778443113772454%
+Waiting for 90% idle, host busy 10.778443113772454%
+Waiting for 90% idle, host busy 19.681908548707753%
+Waiting for 90% idle, host busy 10.515873015873012%
+Waiting for 90% idle, host busy 11.30952380952381%
+Waiting for 90% idle, host busy 11.637080867850102%
+Tue Dec 29 13:09:06 UTC 2026

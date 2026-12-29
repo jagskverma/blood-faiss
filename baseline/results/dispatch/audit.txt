@@ -1,0 +1,4 @@
+192 samples, 24 groups, all warm and measured checksums match exported results
+CPU/wall 0.9310305300427977 1.0007266232154621 waiting 21 max observed accepted load 337.30000000000007
+blas extras 12 0 0.6438419115574564 0.6935478856389683 0.9140618769636367
+Dispatch control latencies and speedups verified

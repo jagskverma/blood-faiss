@@ -1,0 +1,42 @@
+Tue Dec 29 05:35:22 UTC 2026
+ProductName:		macOS
+ProductVersion:		27.2.1
+BuildVersion:		26B131
+arm64
+hw.memsize: 25769803776
+hw.ncpu: 10
+hw.physicalcpu: 10
+machdep.cpu.brand_string: Apple M5
+blood 0.0.25 (store vintage #e480e909)
+Apple clang version 21.0.0 (clang-2100.1.1.101)
+Target: arm64-apple-darwin27.2.0
+Thread model: posix
+InstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin
+44f29b1cbd60a48af764a37d2eacf3fbe3bd004f
+c3867d54f24cf612a2640e6d801f88f79d5b0a93e1140d7f58b1b0a835a62606  build/upstream/benchs/bench_index_flat.py
+c3867d54f24cf612a2640e6d801f88f79d5b0a93e1140d7f58b1b0a835a62606  ../work/scout/faiss_benchs_bench_index_flat.py
+.venv/lib/python3.12/site-packages/faiss/libfaiss.dylib:
+	@rpath/libfaiss.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/System/Library/Frameworks/Accelerate.framework/Versions/A/Accelerate (compatibility version 1.0.0, current version 4.0.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1351.0.0)
+	@loader_path/.dylibs/libomp.dylib (compatibility version 5.0.0, current version 5.0.0)
+	/usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 1900.180.0)
+d5c69e7a857a4f9af90850030a52701740231b8fdcf5dc1b33a4ee1df8df15c7  .venv/lib/python3.12/site-packages/faiss/libfaiss.dylib
+build/flat:
+	/System/Library/Frameworks/Accelerate.framework/Versions/A/Accelerate (compatibility version 1.0.0, current version 4.0.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)
+build/lab:
+	/System/Library/Frameworks/Accelerate.framework/Versions/A/Accelerate (compatibility version 1.0.0, current version 4.0.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)
+3.12.13 (main, Mar 25 2026, 03:16:06) [Clang 22.1.1 ]
+FAISS 1.16.1 OPTIMIZE DD ARM_NEON MAC_METAL 
+NumPy 2.6.0
+[{'user_api': 'openmp', 'internal_api': 'openmp', 'num_threads': 1, 'prefix': 'libomp', 'filepath': './.venv/lib/python3.12/site-packages/faiss/.dylibs/libomp.dylib', 'version': None}]
+distance_compute_blas_threshold 128000
+distance_compute_blas_query_bs 4096
+distance_compute_blas_database_bs 1024
+distance_compute_min_k_reservoir 5
+VECLIB_MAXIMUM_THREADS 1
+OMP_NUM_THREADS 1
+OPENBLAS_NUM_THREADS 1
+BLOOD_THREADS 1

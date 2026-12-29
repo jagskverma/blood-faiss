@@ -1,0 +1,116 @@
+namespace lab
+
+priv fn invoke(program:str,args:Vec<str>) needs { std.sys.Host } fails { std.sys.IoError } {
+    let cmd=std.sys.command(program)
+    cmd.args=args.clone()
+    let out=std.sys.Process.run_status(cmd)?
+    if !(out.status is .Code { code:0 }) {
+        std.sys.Stdio.eprintln(out.stdout)
+        std.sys.Stdio.eprintln(out.stderr)
+        assert false
+    }
+}
+
+priv fn cases(control:bool) -> str {
+    let b=std.text.Builder.new()
+    b.push_str("name,metric,nb,d,nq,k,calls,methods\n")
+    if control {
+        for d in [16u64,32,64,128] {
+            for k in [1u64,10,100] {
+                b.push_str("forced-${d}-100,l2,10000,$d,100,$k,1,faiss+blas\n")
+            }
+        }
+        // The 10,000 and 2,048 query cases already use the BLAS branch.
+        for m in ["l2","ip"] {
+            b.push_str("forced-small-$m,$m,1024,17,1,10,200,faiss+blas\n")
+            b.push_str("forced-odd-$m,$m,8193,63,32,7,3,faiss+blas\n")
+            b.push_str("forced-wide-$m,$m,65536,128,8,10,1,faiss+blas\n")
+        }
+        return b.finish()
+    }
+    for nq in [100u64,10000] {
+        for d in [16u64,32,64,128] {
+            for k in [1u64,10,100] {
+                let paths=if nq==100 { "faiss+direct+blas+scalar" } else { "faiss+blas" }
+                b.push_str("stock-${d}-$nq,l2,10000,$d,$nq,$k,1,$paths\n")
+            }
+        }
+    }
+    for m in ["l2","ip"] {
+        let allpaths="faiss+direct+blas+scalar"
+        b.push_str("small-$m,$m,1024,17,1,10,200,$allpaths\n")
+        b.push_str("odd-$m,$m,8193,63,32,7,3,$allpaths\n")
+        b.push_str("wide-$m,$m,65536,128,8,10,1,$allpaths\n")
+        b.push_str("batch-$m,$m,4096,64,2048,10,1,$allpaths\n")
+        for k in [1u64,2,8] { b.push_str("ties-$m,$m,6,2,3,$k,0,$allpaths\n") }
+    }
+    b.finish()
+}
+
+priv fn sweep(timed:bool) needs { std.sys.Host } fails { std.sys.IoError } {
+    let control=files.arg(0)=="dispatch"
+    let folder=if control { "results/dispatch" } else { "results" }
+    let spec=cases(control)
+    if !timed {
+        std.sys.Fs.write_atomic("$folder/cases.csv",spec)?
+        invoke(".venv/bin/python",["comparison/check.py","prepare",folder.clone()])?
+    } else {
+        assert (std.sys.Fs.read_text("build/passed") ?? "")==spec
+    }
+    let lines=std.text.split(spec,"\n")
+    let log=std.text.Builder.new()
+    log.push_str("name,metric,nb,d,nq,k,calls,round,position,method,read_ns,convert_ns,create_ns,add_ns,warm2_ns,query_ns,init_rss,loaded_rss,added_rss,peak_rss,checksum,value,cpu_ns,wall_ns,load_pct,waits,total_pct\n")
+    let rounds=if timed { 8u64 } else { 1u64 }
+    for r in 0..rounds {
+        std.sys.Stdio.eprintln("Round ${r+1} of $rounds")
+        for i in 1..lines.len() {
+            if lines[i]=="" { continue }
+            let c=std.text.split(lines[i],",")
+            let methods=std.text.split(c[7],"+")
+            let count=if timed { c[6].clone() } else { "0" }
+            if timed && count=="0" { continue }
+            let load=if timed { quiet()? } else { "0,0" }
+            for j in 0..methods.len() {
+                let method=methods[(j+r)%methods.len()]
+                if method=="faiss" {
+                    if !timed { continue }
+                    invoke(".venv/bin/python",["comparison/adapter.py",c[0].clone(),c[1].clone(),c[2].clone(),c[3].clone(),c[4].clone(),c[5].clone(),count.clone()])?
+                } else {
+                    invoke("./build/lab",["worker",method.clone(),c[0].clone(),c[1].clone(),c[2].clone(),c[3].clone(),c[4].clone(),c[5].clone(),count.clone()])?
+                }
+                if timed {
+                    let stats=std.sys.Fs.read_text("build/stats") ?? ""
+                    assert std.text.split(stats,",").len()==14
+                    log.push_str("${c[0]},${c[1]},${c[2]},${c[3]},${c[4]},${c[5]},$count,$r,$j,$method,$stats,$load\n")
+                }
+            }
+        }
+        if timed { std.sys.Fs.write_atomic("$folder/samples.csv",log.view_of())? }
+    }
+    if !timed {
+        invoke(".venv/bin/python",["comparison/check.py","validate",folder.clone()])?
+        std.sys.Fs.write_atomic("build/passed",spec)?
+    }
+}
+
+pub fn main() needs { std.sys.Host } fails { std.sys.IoError } {
+    let action=files.arg(0)
+    if action=="native" || action=="native-long" || action=="native-check" {
+        provide { std.Unsafe } { provide { HostLoad,Stats } { native_sweep(action!="native-check")? } }
+        return
+    }
+    if action=="quiet" {
+        std.sys.Stdio.eprintln(quiet()?)
+        return
+    }
+    if action=="worker" {
+        provide { std.Unsafe } {
+            provide { Stats,flat.Accelerate,files.Input } { worker()? }
+        }
+        return
+    }
+    assert action=="check" || action=="bench" || action=="dispatch"
+    std.sys.Fs.write_atomic("build/passed","")?
+    sweep(false)?
+    if action!="check" { sweep(true)? }
+}

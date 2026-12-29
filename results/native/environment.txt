@@ -1,0 +1,66 @@
+Tue Dec 29 13:15:25 UTC 2026
+ProductName:		macOS
+ProductVersion:		27.2.1
+BuildVersion:		26B131
+hw.ncpu: 10
+hw.memsize: 25769803776
+machdep.cpu.brand_string: Apple M5
+blood 0.0.25 (store vintage #e480e909)
+Apple clang version 21.0.0 (clang-2100.1.1.101)
+Target: arm64-apple-darwin27.2.0
+Thread model: posix
+InstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin
+44f29b1cbd60a48af764a37d2eacf3fbe3bd004f
+Blood --release --opt 3. Native client clang++ -std=c++20 -O3 -DNDEBUG. FAISS supplied by wheel.
+VECLIB_MAXIMUM_THREADS=1
+OMP_NUM_THREADS=1
+OPENBLAS_NUM_THREADS=1
+BLOOD_THREADS=1
+Staged Blood runner files match
+build/native:
+	@rpath/libfaiss.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 2100.43.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)
+build/lab:
+	/System/Library/Frameworks/Accelerate.framework/Versions/A/Accelerate (compatibility version 1.0.0, current version 4.0.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)
+build/flat:
+	/System/Library/Frameworks/Accelerate.framework/Versions/A/Accelerate (compatibility version 1.0.0, current version 4.0.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)
+.venv/lib/python3.12/site-packages/faiss/libfaiss.dylib:
+	@rpath/libfaiss.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/System/Library/Frameworks/Accelerate.framework/Versions/A/Accelerate (compatibility version 1.0.0, current version 4.0.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1351.0.0)
+	@loader_path/.dylibs/libomp.dylib (compatibility version 5.0.0, current version 5.0.0)
+	/usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 1900.180.0)
+threads=1 blas_threshold=0 reservoir=5 query_tile=4096 database_tile=1024
+threads=1 blas_threshold=0 reservoir=100 query_tile=4096 database_tile=1024
+1.16.1 1
+build/cpp-libs.log
+dyld[93643]: <FF958E7B-C6B4-3757-A315-3944E8B7E752> ./.venv/lib/python3.12/site-packages/faiss/libfaiss.dylib
+dyld[93643]: <F60F457D-24B3-3A1B-BB3F-29EF4D434AD5> ./.venv/lib/python3.12/site-packages/faiss/.dylibs/libomp.dylib
+dyld[93643]: <7BA53698-3FCA-38CB-9112-35BAD3260015> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib
+build/py-libs.log
+dyld[93645]: <4C4C4423-5555-3144-A140-EC51589F57AB> $HOME/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/libpython3.12.dylib
+dyld[93645]: <7BA53698-3FCA-38CB-9112-35BAD3260015> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib
+dyld[93645]: <FF958E7B-C6B4-3757-A315-3944E8B7E752> ./.venv/lib/python3.12/site-packages/faiss/libfaiss.dylib
+dyld[93645]: <F60F457D-24B3-3A1B-BB3F-29EF4D434AD5> ./.venv/lib/python3.12/site-packages/faiss/.dylibs/libomp.dylib
+d5c69e7a857a4f9af90850030a52701740231b8fdcf5dc1b33a4ee1df8df15c7  .venv/lib/python3.12/site-packages/faiss/libfaiss.dylib
+16cb59abdcdac7da9698cdf1029713752fd504ea1286bfcee597d3b57ba91dd5  flat.blood
+5ac25f425c4899603140d38fee28061829ecf3a832f81263da4f19934299f47c  bench/idle.blood
+b6bd16ae53a486f595ed1ae1100a6360837914f2cd4d4c81881628b7ecf77d98  bench/lab.blood
+393f259cc48b2c4150f8cf97a75ab43bae1353bcb62e25d4de998a8c5849669e  bench/load.blood
+4ba6332cfbd0e03eef89a3e5357741e50a98ad6b603be98c5b330e4d6a4ff15d  bench/package.blood
+ef6f7f0e850ac0bedf92740bdcf5944e701803c88cd27ecc1e82adfa44ffcbc4  bench/worker.blood
+31806a955a723d01de3385681b897ffb63ba4a84c4445114f2aceff1c29997db  comparison/native.cpp
+a72f8dd01770f251ba509fd062b4facfece24af405f7d8d0ff6fbdbc98da7ac6  comparison/check.py
+c1e1d5de43fa9d88b34017a033b70ef445247fe441244ad081738f619a082415  comparison/adapter.py
+716ab7f3521c671454e408871ef10fc3af8afabf08004c6258b0e1b7cacba1c7  comparison/audit.py
+e77807655f0117a5eb3cd3e3b63d5ba87e98edfdf2c0056ed43b41bae90ca029  report/native.blood
+068997011aabc643cc594b7bd83d6c1d662ec8c2ed4ac7f012934b4f4aaeda48  report/package.blood
+976ffcb5d15875de5067b1f622e28920dcd9044d7262db368d41de371d7b33f3  report/report.blood
+c9cd4d0cb9736ca69af1e03e8e6cdd6698556de0ddbc0a9b02414d01afb7d893  report/versus.blood
+590bacfeaa2172fcb7e268acfaf25543d863f840aed01b72d89078cc20da676f  Makefile
+e84f28a4d1c6100d467ce04dcac8e09c96bf8117bec5198e4c6072d54170b8ec  build/native
+a264b9932bfde18260ea0c3fbd77a9364f8395c00792261b1374fa16c680f859  build/lab
+8ad952bd1ef3ab5d3e6f253930936d682d6862f7c2e39bc7cb2f0dfc879fac45  build/native-first-lab

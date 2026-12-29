@@ -1,0 +1,9 @@
+Package {
+    name: "flatsearch"
+    entry: "cli.main"
+    caps: [.Net, .Random, .Scheduler, .Tty, .Clock, .Fs, .Process, .Env, .Stdio]
+    ffi: Ffi {
+        symbols: ["cblas_sgemm","fopen","fread","fclose","fgetc"]
+        macos: Link { frameworks: ["Accelerate"] }
+    }
+}

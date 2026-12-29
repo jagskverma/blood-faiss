@@ -1,0 +1,47 @@
+Call graph:
+    1560 Thread_8073631   DispatchQueue_1: com.apple.main-thread  (serial)
+      1214 start  (in dyld) + 6652  [0x195688d7c]
+      + 1214 main  (in before) + 84  [0x10459ff18]
+      +   1214 ???  (in before)  load address 0x10458c000 + 0x5b04  [0x104591b04]
+      +     304 ???  (in before)  load address 0x10458c000 + 0x2828  [0x10458e828]
+      +     160 ???  (in before)  load address 0x10458c000 + 0x27d0  [0x10458e7d0]
+      +     113 ???  (in before)  load address 0x10458c000 + 0x288c  [0x10458e88c]
+      +     ! 28 ???  (in before)  load address 0x10458c000 + 0x2b5c  [0x10458eb5c]
+      +     ! 28 ???  (in before)  load address 0x10458c000 + 0x2b98  [0x10458eb98]
+      +     ! 17 ???  (in before)  load address 0x10458c000 + 0x2b64  [0x10458eb64]
+      +     ! 13 ???  (in before)  load address 0x10458c000 + 0x2b84  [0x10458eb84]
+      +     ! 7 ???  (in before)  load address 0x10458c000 + 0x2bac  [0x10458ebac]
+      +     ! 4 ???  (in before)  load address 0x10458c000 + 0x2b1c  [0x10458eb1c]
+      +     ! 4 ???  (in before)  load address 0x10458c000 + 0x2b44  [0x10458eb44]
+      +     ! 4 ???  (in before)  load address 0x10458c000 + 0x2d48  [0x10458ed48]
+      +     ! 3 ???  (in before)  load address 0x10458c000 + 0x2d60  [0x10458ed60]
+      +     ! 2 ???  (in before)  load address 0x10458c000 + 0x2b04  [0x10458eb04]
+      +     ! 1 ???  (in before)  load address 0x10458c000 + 0x2b00  [0x10458eb00]
+      +     ! 1 ???  (in before)  load address 0x10458c000 + 0x2b18  [0x10458eb18]
+      +     ! 1 ???  (in before)  load address 0x10458c000 + 0x2b40  [0x10458eb40]
+      +     110 ???  (in before)  load address 0x10458c000 + 0x27f4  [0x10458e7f4]
+      +     106 ???  (in before)  load address 0x10458c000 + 0x27e0  [0x10458e7e0]
+      +     89 ???  (in before)  load address 0x10458c000 + 0x2860  [0x10458e860]
+      +     87 ???  (in before)  load address 0x10458c000 + 0x2814  [0x10458e814]
+      +     85 ???  (in before)  load address 0x10458c000 + 0x2808  [0x10458e808]
+      +     44 ???  (in before)  load address 0x10458c000 + 0x2844  [0x10458e844]
+      +     17 ???  (in before)  load address 0x10458c000 + 0x280c  [0x10458e80c]
+      +     16 ???  (in before)  load address 0x10458c000 + 0x2838  [0x10458e838]
+      +     14 ???  (in before)  load address 0x10458c000 + 0x281c  [0x10458e81c]
+      +     10 ???  (in before)  load address 0x10458c000 + 0x22d8  [0x10458e2d8]
+      +     ! 3 ???  (in before)  load address 0x10458c000 + 0x2b5c  [0x10458eb5c]
+Sort by top of stack, same collapsed (when >= 5):
+        ???  (in before)  load address 0x10458c000 + 0x2828  [0x10458e828]        304
+        ???  (in libBLAS.dylib)  load address 0x1b8c6d000 + 0x4f0948  [0x1b915d948]        244
+        ???  (in before)  load address 0x10458c000 + 0x27d0  [0x10458e7d0]        160
+        ???  (in before)  load address 0x10458c000 + 0x27f4  [0x10458e7f4]        110
+        ???  (in before)  load address 0x10458c000 + 0x27e0  [0x10458e7e0]        106
+        ???  (in before)  load address 0x10458c000 + 0x2860  [0x10458e860]        89
+        ???  (in before)  load address 0x10458c000 + 0x2814  [0x10458e814]        87
+        ???  (in before)  load address 0x10458c000 + 0x2808  [0x10458e808]        85
+        ???  (in before)  load address 0x10458c000 + 0x2844  [0x10458e844]        44
+        ???  (in libBLAS.dylib)  load address 0x1b8c6d000 + 0x4f0964  [0x1b915d964]        34
+        ???  (in before)  load address 0x10458c000 + 0x2b5c  [0x10458eb5c]        31
+        ???  (in before)  load address 0x10458c000 + 0x2b98  [0x10458eb98]        29
+        ???  (in libBLAS.dylib)  load address 0x1b8c6d000 + 0x4f0934  [0x1b915d934]        29
+        ???  (in before)  load address 0x10458c000 + 0x2b64  [0x10458eb64]        19

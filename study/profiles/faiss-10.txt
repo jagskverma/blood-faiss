@@ -1,0 +1,47 @@
+Call graph:
+    1477 Thread_8073386   DispatchQueue_1: com.apple.main-thread  (serial)
+      1233 start  (in dyld) + 6652  [0x195688d7c]
+      + 1233 Py_BytesMain  (in libpython3.12.dylib) + 36  [0x101e940b4]
+      +   1233 pymain_main  (in libpython3.12.dylib) + 456  [0x101e94288]
+      +     1233 Py_RunMain  (in libpython3.12.dylib) + 1116  [0x101ecc470]
+      +       1233 pymain_run_file  (in libpython3.12.dylib) + 72  [0x101ee398c]
+      +         1233 pymain_run_file_obj  (in libpython3.12.dylib) + 164  [0x101ee3ad0]
+      +           1233 _PyRun_AnyFileObject  (in libpython3.12.dylib) + 80  [0x101ee3ce4]
+      +             1233 _PyRun_SimpleFileObject  (in libpython3.12.dylib) + 268  [0x101ee3f0c]
+      +               1233 pyrun_file  (in libpython3.12.dylib) + 156  [0x101ee475c]
+      +                 1233 run_mod.llvm.4351172739501484779  (in libpython3.12.dylib) + 284  [0x101e26d28]
+      +                   1233 PyEval_EvalCode  (in libpython3.12.dylib) + 216  [0x101e26ed0]
+      +                     1232 _PyEval_EvalFrameDefault  (in libpython3.12.dylib) + 176984  [0x101d78690]
+      +                     ! 1232 cfunction_call  (in libpython3.12.dylib) + 108  [0x101f67d38]
+      +                     !   1232 ???  (in _swigfaiss.abi3.so)  load address 0x1078e8000 + 0x7ee4c  [0x107966e4c]
+      +                     !     1232 ???  (in _swigfaiss.abi3.so)  load address 0x1078e8000 + 0x34f1f4  [0x107c371f4]
+      +                     !       1232 faiss::IndexFlat::search(long long, float const*, long long, float*, long long*, faiss::SearchParameters const*) const  (in libfaiss.dylib) + 360  [0x108993ea4]
+      +                     !         1232 faiss::knn_L2sqr(float const*, float const*, unsigned long, unsigned long, unsigned long, faiss::HeapArray<faiss::CMax<float, long long>>*, float const*, faiss::IDSelector const*)  (in libfaiss.dylib) + 60  [0x108e6d804]
+      +                     !           1232 faiss::knn_L2sqr(float const*, float const*, unsigned long, unsigned long, unsigned long, unsigned long, float*, long long*, float const*, faiss::IDSelector const*)  (in libfaiss.dylib) + 2396  [0x108e67cc0]
+      +                     !             955 ???  (in libfaiss.dylib)  load address 0x108918000 + 0x555050  [0x108e6d050]
+      +                     !             : 955 faiss::ReservoirBlockResultHandler<faiss::CMax<float, long long>, false>::add_results(unsigned long, unsigned long, float const*)  (in libfaiss.dylib) + 72  [0x108bc21a4]
+      +                     !             :   955 __kmpc_fork_call  (in libomp.dylib) + 172  [0x10732756c]
+      +                     !             :     955 __kmp_fork_call  (in libomp.dylib) + 3948  [0x107332410]
+      +                     !             :       955 __kmp_serial_fork_call(ident*, int, fork_context_e, int, void (*)(int*, int*, ...), int (*)(int), kmp_info*, kmp_team*, ompt_data_t*, void**, ompt_data_t**, char*)  (in libomp.dylib) + 828  [0x107333144]
+      +                     !             :         955 __kmp_invoke_microtask  (in libomp.dylib) + 156  [0x1073835fc]
+      +                     !             :           396 ???  (in libfaiss.dylib)  load address 0x108918000 + 0x2aa814  [0x108bc2814]
+      +                     !             :           354 ???  (in libfaiss.dylib)  load address 0x108918000 + 0x2aa864  [0x108bc2864]
+      +                     !             :           | 92 ???  (in libfaiss.dylib)  load address 0x108918000 + 0x59bb9c  [0x108eb3b9c]
+      +                     !             :           | 79 ???  (in libfaiss.dylib)  load address 0x108918000 + 0x59bb78  [0x108eb3b78]
+      +                     !             :           | 56 ???  (in libfaiss.dylib)  load address 0x108918000 + 0x59bda4  [0x108eb3da4]
+      +                     !             :           | 46 ???  (in libfaiss.dylib)  load address 0x108918000 + 0x59bdd0  [0x108eb3dd0]
+Sort by top of stack, same collapsed (when >= 5):
+        ???  (in libfaiss.dylib)  load address 0x108918000 + 0x2aa814  [0x108bc2814]        396
+        ???  (in libBLAS.dylib)  load address 0x1b8c6d000 + 0x4f0238  [0x1b915d238]        156
+        ???  (in libfaiss.dylib)  load address 0x108918000 + 0x2aa830  [0x108bc2830]        127
+        ???  (in libfaiss.dylib)  load address 0x108918000 + 0x59bb9c  [0x108eb3b9c]        92
+        ???  (in libfaiss.dylib)  load address 0x108918000 + 0x59bb78  [0x108eb3b78]        79
+        ???  (in libfaiss.dylib)  load address 0x108918000 + 0x5531d8  [0x108e6b1d8]        56
+        ???  (in libfaiss.dylib)  load address 0x108918000 + 0x59bda4  [0x108eb3da4]        56
+        ???  (in libfaiss.dylib)  load address 0x108918000 + 0x553220  [0x108e6b220]        55
+        ???  (in libfaiss.dylib)  load address 0x108918000 + 0x2aa824  [0x108bc2824]        48
+        ???  (in libfaiss.dylib)  load address 0x108918000 + 0x59bdd0  [0x108eb3dd0]        46
+        ???  (in libBLAS.dylib)  load address 0x1b8c6d000 + 0x4f0254  [0x1b915d254]        39
+        ???  (in libfaiss.dylib)  load address 0x108918000 + 0x5531f4  [0x108e6b1f4]        20
+        ???  (in libfaiss.dylib)  load address 0x108918000 + 0x55321c  [0x108e6b21c]        20
+        ???  (in libBLAS.dylib)  load address 0x1b8c6d000 + 0x4f0288  [0x1b915d288]        19

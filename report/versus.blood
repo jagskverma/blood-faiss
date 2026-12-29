@@ -1,0 +1,62 @@
+namespace report
+
+// Each group uses its own paired FAISS medians. The original session did
+// not force BLAS on the smaller extension cases, so omit those old ratios.
+priv fn compare() needs { std.sys.Host } fails { std.sys.IoError } {
+    let plot=chart("Blood vs FAISS with BLAS enabled","Each number is FAISS time divided by Blood time. Green favors Blood. Orange favors FAISS.",688)
+    let page=std.text.Builder.new()
+    page.push_str("# Both engines on the BLAS branch\n\nMedian batch latency in µs. Each speed ratio uses FAISS from the same run. Historical ratios refer to the [previous build](../baseline/REPORT.md). The dash indicates a missing historical control. The current run uses [automatic dispatch](tables.md) for large batches and [threshold zero](dispatch/tables.md) elsewhere.\n\n")
+    page.push_str("|Metric|nb|D|nq|k|Previous ×|FAISS µs|Blood µs|Current ×|FAISS CV %|Blood CV %|Blood queries/s|Peak saved %|Extra saved %|\n|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n")
+    let count=0u64
+    for group in 0u64..2 {
+        let small=group==0
+        let sub=if small { "results/dispatch" } else { "results" }
+        let old=std.text.split(std.sys.Fs.read_text("baseline/$sub/samples.csv") ?? "","\n")
+        let rows=std.text.split(std.sys.Fs.read_text("$sub/samples.csv") ?? "","\n")
+        let cases=std.text.split(std.sys.Fs.read_text("$sub/cases.csv") ?? "","\n")
+        let top=108+group*290
+        let label=if small { "100 queries   ·   FAISS threshold 0" } else { "10,000 queries   ·   FAISS automatic BLAS" }
+        plot.push_str("<text x='30' y='$top' font-size='18' font-weight='bold'>$label</text>")
+        for j in 0u64..4 {
+            let x=174+181*j
+            let dim=16u64<<j
+            plot.push_str("<text x='$x' y='${top+32}' fill='#486277'>D = $dim</text>")
+        }
+        for j in 0u64..3 {
+            let k=if j==0 { 1u64 } else if j==1 { 10u64 } else { 100u64 }
+            let y=top+71+j*72
+            plot.push_str("<text x='30' y='$y' font-weight='bold'>k = $k</text><text x='102' y='$y' fill='#566b79'>Before</text><text x='102' y='${y+27}'>Now</text>")
+        }
+        for i in 1..cases.len() {
+            if cases[i]=="" { continue }
+            let c=std.text.split(cases[i],",")
+            if c[6]=="0" || (!small && num(c[4])*num(c[3])<128000) { continue }
+            let a=summarize(rows,c,"blas")
+            let f=summarize(rows,c,"faiss")
+            let ratio=f.us/a.us
+            let grid=c[2]=="10000"
+            let before="—"
+            if grid || !small {
+                let refdata=summarize(old,c,"faiss")
+                let prev=summarize(old,c,"blas")
+                let prevspeed=refdata.us/prev.us
+                before=fmt(prevspeed)
+                if grid {
+                    let x=174+181*(if c[3]=="16" { 0u64 } else if c[3]=="32" { 1u64 } else if c[3]=="64" { 2u64 } else { 3u64 })
+                    let y=top+71+72*(if c[5]=="1" { 0u64 } else if c[5]=="10" { 1u64 } else { 2u64 })
+                    let color=if ratio>1.0 { "#067561" } else { "#a44225" }
+                    plot.push_str("<text x='$x' y='$y' fill='#566b79'>$before×</text><text x='$x' y='${y+27}' font-weight='bold' fill='$color'>${fmt(ratio)}×</text>")
+                    let w=(ratio*38.0).to_u64()
+                    plot.push_str("<rect x='${x+62}' y='${y+17}' width='$w' height='10' fill='$color'/><path d='M${x+100} ${y+12}v20' stroke='#172732'/>")
+                }
+            }
+            let extra=if f.extra==0.0 { "—" } else { fmt(100.0*(1.0-a.extra/f.extra)) }
+            page.push_str("|${c[1]}|${c[2]}|${c[3]}|${c[4]}|${c[5]}|$before|${fmt(f.us)}|${fmt(a.us)}|${fmt(ratio)}|${fmt(f.cv)}|${fmt(a.cv)}|${a.qps}|${fmt(100.0*(1.0-a.peak/f.peak))}|$extra|\n")
+            count+=1
+        }
+    }
+    assert count==32
+    plot.push_str("<text x='30' y='665' fill='#486277'>10,000 database vectors   ·   squared L2   ·   eight rounds   ·   vertical tick = equal time</text></svg>")
+    std.sys.Fs.write_atomic("results/blas.svg",plot.view_of())?
+    std.sys.Fs.write_atomic("results/blas.md",page.view_of())?
+}

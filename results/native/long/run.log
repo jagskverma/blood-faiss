@@ -1,0 +1,85 @@
+Tue Dec 29 13:09:09 UTC 2026
+mkdir -p build/runner results
+cp flat.blood files.blood bench/idle.blood bench/lab.blood bench/load.blood bench/package.blood bench/worker.blood build/runner/
+cd build/runner && blood --db ../labdb build lab.main --release --opt 3 -o ../lab
+ok: built lab.main -> ../lab
+mkdir -p results/native/long
+./build/lab native-long
+Native preflight passed
+Native round 1/8
+Waiting for 90% idle, host busy 12.103174603174608%
+Waiting for 90% idle, host busy 20.724346076458758%
+Waiting for 90% idle, host busy 24.701195219123505%
+Waiting for 90% idle, host busy 12.127236580516893%
+Waiting for 90% idle, host busy 10.714285714285708%
+Waiting for 90% idle, host busy 14.822134387351781%
+Waiting for 90% idle, host busy 11.30952380952381%
+Waiting for 90% idle, host busy 11.683168316831683%
+Waiting for 90% idle, host busy 11.244979919678713%
+Waiting for 90% idle, host busy 13.51888667992047%
+Native round 2/8
+Waiting for 90% idle, host busy 11.729622266401591%
+Waiting for 90% idle, host busy 10.536779324055672%
+Waiting for 90% idle, host busy 10.11904761904762%
+Waiting for 90% idle, host busy 10.159362549800804%
+Waiting for 90% idle, host busy 15.968063872255485%
+Waiting for 90% idle, host busy 16.33466135458167%
+Waiting for 90% idle, host busy 12.650602409638552%
+Native round 3/8
+Waiting for 90% idle, host busy 11.067193675889328%
+Waiting for 90% idle, host busy 16.367265469061877%
+Waiting for 90% idle, host busy 11.200000000000003%
+Waiting for 90% idle, host busy 10.84812623274162%
+Native round 4/8
+Waiting for 90% idle, host busy 15.768463073852288%
+Waiting for 90% idle, host busy 10.441767068273094%
+Waiting for 90% idle, host busy 10.95617529880478%
+Waiting for 90% idle, host busy 11.637080867850102%
+Waiting for 90% idle, host busy 14.285714285714292%
+Waiting for 90% idle, host busy 12.277227722772281%
+Native round 5/8
+Waiting for 90% idle, host busy 14.682539682539684%
+Waiting for 90% idle, host busy 13.226452905811627%
+Waiting for 90% idle, host busy 10.297029702970292%
+Waiting for 90% idle, host busy 10.139165009940356%
+Waiting for 90% idle, host busy 12.524850894632209%
+Waiting for 90% idle, host busy 18.45238095238095%
+Waiting for 90% idle, host busy 11.507936507936506%
+Native round 6/8
+Waiting for 90% idle, host busy 14.45544554455445%
+Waiting for 90% idle, host busy 17.330677290836647%
+Waiting for 90% idle, host busy 15.109343936381705%
+Waiting for 90% idle, host busy 10.778443113772454%
+Waiting for 90% idle, host busy 13.944223107569726%
+Waiting for 90% idle, host busy 13.51888667992047%
+Native round 7/8
+Waiting for 90% idle, host busy 12.273641851106646%
+Waiting for 90% idle, host busy 19.841269841269835%
+Waiting for 90% idle, host busy 18.200000000000003%
+Waiting for 90% idle, host busy 11.022044088176358%
+Waiting for 90% idle, host busy 21.146245059288532%
+Waiting for 90% idle, host busy 12.698412698412696%
+Waiting for 90% idle, host busy 10.433070866141733%
+Waiting for 90% idle, host busy 12.200000000000003%
+Waiting for 90% idle, host busy 11.067193675889328%
+Native round 8/8
+Waiting for 90% idle, host busy 11.332007952286276%
+Waiting for 90% idle, host busy 10.483870967741936%
+Waiting for 90% idle, host busy 10.693069306930695%
+Waiting for 90% idle, host busy 10.82164328657315%
+Waiting for 90% idle, host busy 10.756972111553779%
+mkdir -p build
+cd report && blood --db ../build/reportdb build report.main --release --opt 3 -o ../build/report
+ok: built report.main -> ../build/report
+./build/report native
+./build/report native-long
+.venv/bin/python comparison/audit.py native
+results/native 896 samples, 112 rows. Input hashes, rotation, checksums, times and ratios verified.
+CPU/wall median 0.9993 range 0.9539 1.0016
+256 accepted groups and 72 retries checked
+All native and Python FAISS results match byte for byte at reservoir switch 5
+results/native/long 512 samples, 64 rows. Input hashes, rotation, checksums, times and ratios verified.
+CPU/wall median 0.9991 range 0.986 1.0
+144 accepted groups and 16 retries checked
+All native and Python FAISS results match byte for byte at reservoir switch 5
+Tue Dec 29 13:15:12 UTC 2026

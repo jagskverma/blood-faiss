@@ -1,0 +1,38 @@
+Staged Blood inputs match
+Scout bench and source match. Wheel and source dataset module and notices match.
+build/flat:
+	/System/Library/Frameworks/Accelerate.framework/Versions/A/Accelerate (compatibility version 1.0.0, current version 4.0.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)
+_cblas_sgemm
+_fopen
+_fread
+build/lab:
+	/System/Library/Frameworks/Accelerate.framework/Versions/A/Accelerate (compatibility version 1.0.0, current version 4.0.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)
+_cblas_sgemm
+_fopen
+_fread
+_fwrite
+_getrusage
+build/report:
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)
+Blood flags --release --opt 3
+f4dee5d0fe85732e7f61c119f71600cb3e0b311280a66391dd26f950f366bb7c  cli.blood
+9a1ff8f0c4d8a6dab02476c95ccdf1941ea986c221a7c8abe3ba90138eda5307  files.blood
+16cb59abdcdac7da9698cdf1029713752fd504ea1286bfcee597d3b57ba91dd5  flat.blood
+4b0eed71d667549d0a377459ad77adecdc001199b9dfec68c09b76c2c6003bab  package.blood
+8556b14b046ee34a646cf05da9a9125406063ff28922bac5d8220582dda4e817  verify.blood
+65f06162bd62070ab0adfdc1fc4faaf74ae21a7a01e0ee7d8f099f7c9ea13392  bench/lab.blood
+393f259cc48b2c4150f8cf97a75ab43bae1353bcb62e25d4de998a8c5849669e  bench/load.blood
+c09b093108970bce6a5efb58c3b0923945624bbbe1e0ab35934ad7442a384e0f  bench/package.blood
+ef6f7f0e850ac0bedf92740bdcf5944e701803c88cd27ecc1e82adfa44ffcbc4  bench/worker.blood
+068997011aabc643cc594b7bd83d6c1d662ec8c2ed4ac7f012934b4f4aaeda48  report/package.blood
+5fea21557fc51405ff78ca62d174c3956b2f880fcbde9968710c534f02e82a91  report/report.blood
+c9cd4d0cb9736ca69af1e03e8e6cdd6698556de0ddbc0a9b02414d01afb7d893  report/versus.blood
+c1e1d5de43fa9d88b34017a033b70ef445247fe441244ad081738f619a082415  comparison/adapter.py
+1c748ebe95b2448faf160f8a5cc56c2d8a2018d1e6e4bad82135d271486df4e9  comparison/audit.py
+6eb6186ee58ffea5b5d818376f81288b7e3958bbe0c55b1e64400acc8af7293d  comparison/check.py
+7ab7ae1c9dd6aae74746152b32a8c682bf922db9befd5ccb9414e59eefaaef3e  Makefile
+f1e4bf91f8d5d7a73a3818b8c6aeab339b3cce41f1b92f091104d5490cfa95ab  build/flat
+709a81ec866053d89d6bf695d39f7d4b1c636daebee179e2c2bdf9b9ee899546  build/lab
+16ce48f75d81302521bdac8f80631b7fe20bc823dcfdc6dcfe6865d50ac5756d  build/report

@@ -1,0 +1,193 @@
+namespace flat
+
+pub enum Metric { L2, IP }
+pub enum Path { Scalar, Direct, Blas }
+
+pub struct Index {
+    priv d:u64
+    priv metric:Metric
+    priv data:Vec<f32>
+}
+
+pub struct Matches {
+    distances:Vec<f32>
+    ids:Vec<i64>
+}
+
+pub fn create(d:u64,metric:Metric) -> Index {
+    assert d>0 && d<=2147483647
+    Index { d:d, metric:metric.clone(), data:[] }
+}
+
+pub fn size(index:Index) -> u64 { index.data.len()/index.d }
+
+pub fn add(mut index:Index,rows:[f32]) {
+    assert rows.len()%index.d==0
+    index.data.reserve(rows.len())
+    for value in rows { index.data.push(value) }
+}
+
+// Minimize negative IP internally. The worst retained pair is always at the
+// root. On equality the larger ID loses. Each query scans IDs in order.
+priv fn worse(a:f32,i:i64,b:f32,j:i64) -> bool {
+    a>b || (a==b && (i==-1 || (j!=-1 && i>j)))
+}
+
+priv fn sink(mut ds:[f32],mut ids:[i64],n:u64,x:f32,id:i64) {
+    let p=0u64
+    while p*2+1<n {
+        let c=p*2+1
+        if c+1<n && worse(ds[c+1],ids[c+1],ds[c],ids[c]) { c+=1 }
+        if !worse(ds[c],ids[c],x,id) { break }
+        ds[p]=ds[c]
+        ids[p]=ids[c]
+        p=c
+    }
+    ds[p]=x
+    ids[p]=id
+}
+
+priv fn finish(mut ds:[f32],mut ids:[i64],ip:bool) {
+    let end=ds.len()
+    while end>1 {
+        end-=1
+        let x=ds[end]
+        let id=ids[end]
+        ds[end]=ds[0]
+        ids[end]=ids[0]
+        sink(mut ds,mut ids,end,x,id)
+    }
+    if ip { for j in 0..ds.len() { ds[j]= -ds[j] } }
+}
+
+priv fn scalar(x:[f32],y:[f32],ip:bool) -> f32 {
+    let sum=0.0f32
+    if ip {
+        for i in 0..x.len() { sum+=x[i]*y[i] }
+        return -sum
+    }
+    for i in 0..x.len() {
+        let delta=x[i]-y[i]
+        sum+=delta*delta
+    }
+    sum
+}
+
+priv fn direct(x:[f32],y:[f32],ip:bool) -> f32 {
+    let a=std.simd.f32x4.splat(0.0)
+    let b=std.simd.f32x4.splat(0.0)
+    let c=std.simd.f32x4.splat(0.0)
+    let e=std.simd.f32x4.splat(0.0)
+    let i=0u64
+    while i+16<=x.len() {
+        let x0=std.simd.f32x4.load_slice(x,i)
+        let x1=std.simd.f32x4.load_slice(x,i+4)
+        let x2=std.simd.f32x4.load_slice(x,i+8)
+        let x3=std.simd.f32x4.load_slice(x,i+12)
+        let y0=std.simd.f32x4.load_slice(y,i)
+        let y1=std.simd.f32x4.load_slice(y,i+4)
+        let y2=std.simd.f32x4.load_slice(y,i+8)
+        let y3=std.simd.f32x4.load_slice(y,i+12)
+        if ip {
+            a=a+x0*y0
+            b=b+x1*y1
+            c=c+x2*y2
+            e=e+x3*y3
+        } else {
+            a=a+(x0-y0)*(x0-y0)
+            b=b+(x1-y1)*(x1-y1)
+            c=c+(x2-y2)*(x2-y2)
+            e=e+(x3-y3)*(x3-y3)
+        }
+        i+=16
+    }
+    let sum=std.simd.f32x4.reduce_add((a+b)+(c+e))
+    if ip { sum= -sum }
+    if i<x.len() { sum+=scalar(x[i..x.len()],y[i..y.len()],ip) }
+    sum
+}
+
+priv fn scan(data:[f32],query:[f32],mut ds:[f32],mut ids:[i64],ip:bool,slow:bool) {
+    let d=query.len()
+    for j in 0..data.len()/d {
+        let y=data[j*d..j*d+d]
+        let x=if slow { scalar(query,y,ip) } else { direct(query,y,ip) }
+        if x<ds[0] || (x==ds[0] && ids[0]==-1) {
+            sink(mut ds,mut ids,ds.len(),x,j.to_i64())
+        }
+    }
+}
+
+pub extern service Accelerate {
+    fn gemm(layout:i32,ta:i32,tb:i32,m:i32,n:i32,k:i32,alpha:f32,
+            @ptr a:[f32],lda:i32,@ptr b:[f32],ldb:i32,beta:f32,
+            @ptr mut c:[f32],ldc:i32) = "cblas_sgemm";
+}
+
+priv fn norms(x:[f32],d:u64,ip:bool) -> Vec<f32> {
+    if ip { return [] }
+    let out=Vec.filled(x.len()/d,0.0f32)
+    for i in 0..out.len() {
+        let row=x[i*d..i*d+d]
+        out[i]= -direct(row,row,true)
+    }
+    out
+}
+
+priv fn tiles(data:[f32],q:[f32],d:u64,k:u64,ip:bool,mut ds:[f32],mut ids:[i64]) needs { Accelerate } {
+    let nb=data.len()/d
+    let nq=q.len()/d
+    let bn=norms(data,d,ip)
+    let qn=norms(q,d,ip)
+    let block=Vec.filled(limit(nb,1024)*limit(nq,256),0.0f32)
+    let alpha=if ip { -1.0f32 } else { -2.0f32 }
+    let r=0u64
+    while r<nq {
+        let m=limit(nq-r,256)
+        let s=0u64
+        while s<nb {
+            let n=limit(nb-s,1024)
+            // RowMajor, NoTrans, Trans. Only the current tile is materialized.
+            Accelerate.gemm(101,111,112,m.to_i32(),n.to_i32(),d.to_i32(),alpha,
+                q[r*d..(r+m)*d],d.to_i32(),data[s*d..(s+n)*d],d.to_i32(),0.0,mut block,n.to_i32())
+            for i in 0..m {
+                let base=(r+i)*k
+                let cut=ds[base]
+                for j in 0..n {
+                    let x=block[i*n+j]
+                    if !ip { x+=qn[r+i]+bn[s+j]; if x<0.0 { x=0.0 } }
+                    if x<cut || (x==cut && ids[base]==-1) {
+                        sink(mut ds[base..base+k],mut ids[base..base+k],k,x,(s+j).to_i64())
+                        cut=ds[base]
+                    }
+                }
+            }
+            s+=n
+        }
+        r+=m
+    }
+}
+
+// Flat row-major queries and results. Caller supplies finite, moderately
+// scaled floats. Allocate outputs on each call, as in IndexFlat.search.
+pub fn search(index:Index,q:[f32],k:u64,path:Path) -> Matches needs { Accelerate } {
+    let d=index.d
+    assert q.len()%d==0 && k>0
+    let nq=q.len()/d
+    assert nq==0 || k<=768614336404564650/nq
+    let ds=Vec.filled(nq*k,3.4028234663852886e38f32)
+    let ids=Vec.filled(nq*k,-1i64)
+    let ip=index.metric is .IP
+    if path is .Blas && nq>0 && size(index)>0 {
+        tiles(index.data,q,d,k,ip,mut ds,mut ids)
+    }
+    for i in 0..nq {
+        let start=i*k
+        if !(path is .Blas) {
+            scan(index.data,q[i*d..i*d+d],mut ds[start..start+k],mut ids[start..start+k],ip,path is .Scalar)
+        }
+        finish(mut ds[start..start+k],mut ids[start..start+k],ip)
+    }
+    Matches { distances:move ds,ids:move ids }
+}
+priv fn limit(a:u64,b:u64) -> u64 { if a<b { a } else { b } }

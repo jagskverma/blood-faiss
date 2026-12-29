@@ -1,0 +1,83 @@
+namespace verify
+
+test "empty index and zero queries" {
+    provide { std.Unsafe } { provide { flat.Accelerate } {
+        for p in [flat.Path.Scalar,.Direct,.Blas] {
+            let a=flat.create(1,.IP)
+            flat.add(mut a,[])
+            assert flat.search(a,[],3,p).ids.len()==0
+            let o=flat.search(a,[1.0f32],2,p)
+            assert o.ids==[-1i64,-1] && o.distances[0]< -3.4e38f32
+        }
+    } }
+}
+
+test "duplicates, boundary ties, padding and incremental add" {
+    provide { std.Unsafe } { provide { flat.Accelerate } {
+        for p in [flat.Path.Scalar,.Direct,.Blas] {
+            let a=flat.create(3,.L2)
+            let x=[1.0f32,0.0,0.0,-1.0,0.0,0.0]
+            flat.add(mut a,x)
+            x[0]=100.0
+            flat.add(mut a,[1.0f32,0.0,0.0,0.0,0.0,0.0])
+            assert flat.size(a)==4
+            let o=flat.search(a,[0.0f32,0.0,0.0,1.0,0.0,0.0],2,p)
+            assert o.ids==[3i64,0,0,2] && o.distances==[0.0f32,1.0,0.0,0.0]
+            let z=flat.search(a,[0.0f32,0.0,0.0],6,p)
+            assert z.ids==[3i64,0,1,2,-1,-1] && z.distances[4]>3.4e38f32
+        }
+    } }
+}
+
+test "inner product ranks negative scores and near ties" {
+    provide { std.Unsafe } { provide { flat.Accelerate } {
+        for p in [flat.Path.Scalar,.Direct,.Blas] {
+            let a=flat.create(1,.IP)
+            flat.add(mut a,[1.0f32,1.00000012,2.0,-1.0])
+            let o=flat.search(a,[1.0f32,-1.0],4,p)
+            assert o.ids==[2i64,1,0,3,3,0,1,2]
+            assert o.distances[0]==2.0 && o.distances[7]== -2.0
+        }
+    } }
+}
+
+test "odd dimension, multiple tiles and batching agree with scalar" {
+    provide { std.Unsafe } { provide { flat.Accelerate } {
+        for m in [flat.Metric.IP,.L2] {
+            let a=flat.create(19,m)
+            let x=Vec.filled(1031*19,0.0f32)
+            for i in 0..x.len() { x[i]=(i%37).to_f32()-18.0 }
+            flat.add(mut a,x)
+            let q=x[0..259*19]
+            let refout=flat.search(a,q,9,.Scalar)
+            for p in [flat.Path.Direct,.Blas] {
+                let o=flat.search(a,q,9,p)
+                assert o.ids==refout.ids && o.distances==refout.distances
+                let single=flat.search(a,q[258*19..259*19],9,p)
+                for j in 0u64..9 { assert single.ids[j]==o.ids[258*9+j] }
+            }
+        }
+    } }
+}
+
+test "BLAS packed heap and fallback agree across both tile edges and tied IDs" {
+    provide { std.Unsafe } { provide { flat.Accelerate } {
+        let db=flat.create(3,.L2)
+        let x=Vec.filled(2051*3,0.0f32)
+        for j in 0u64..2051 {
+            x[3*j]=(j%67).to_f32()
+            x[3*j+1]=(j%13).to_f32()
+        }
+        flat.add(mut db,x)
+        for k in [1u64,2,7,8,9,10,100,1024,1025,2051,2054] {
+            let q=[38.0f32,2.0,0.0,0.0,0.0,0.0,40.0,12.0,1.0]
+            let a=flat.search(db,q,k,.Scalar)
+            let b=flat.search(db,q,k,.Blas)
+            assert a.ids==b.ids && a.distances==b.distances
+        }
+        let q=x[0..129*3]
+        let a=flat.search(db,q,17,.Scalar)
+        let b=flat.search(db,q,17,.Blas)
+        assert a.ids==b.ids && a.distances==b.distances
+    } }
+}

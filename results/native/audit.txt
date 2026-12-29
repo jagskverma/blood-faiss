@@ -1,0 +1,8 @@
+results/native 896 samples, 112 rows. Input hashes, rotation, checksums, times and ratios verified.
+CPU/wall median 0.9993 range 0.9539 1.0016
+256 accepted groups and 72 retries checked
+All native and Python FAISS results match byte for byte at reservoir switch 5
+results/native/long 512 samples, 64 rows. Input hashes, rotation, checksums, times and ratios verified.
+CPU/wall median 0.9991 range 0.986 1.0
+144 accepted groups and 16 retries checked
+All native and Python FAISS results match byte for byte at reservoir switch 5

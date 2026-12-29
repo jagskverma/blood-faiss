@@ -1,0 +1,167 @@
+namespace report
+
+priv fn num(s:str) -> u64 {
+    let n=std.num.parse_u64(s) ?? 18446744073709551615u64
+    assert n!=18446744073709551615u64
+    n
+}
+
+priv fn fmt(x:f64) -> str {
+    if x<0.0 { return "-${fmt(-x)}" }
+    let v=(x*100.0+0.5).to_u64()
+    "${v/100}.${v/10%10}${v%10}"
+}
+
+priv fn med(a:[u64]) -> f64 {
+    assert a.len()==8
+    (a[3]+a[4]).to_f64()/2.0
+}
+
+priv struct Summary {
+    us:f64
+    qps:u64
+    cv:f64
+    peak:f64
+    extra:f64
+    add:f64
+    read:f64
+    conv:f64
+    create:f64
+    insert:f64
+    warm:f64
+}
+
+priv fn summarize(lines:[str],c:[str],method:str) -> Summary {
+    let times:Vec<u64>=[]
+    let peaks:Vec<u64>=[]
+    let added:Vec<u64>=[]
+    let delta:Vec<u64>=[]
+    let read:Vec<u64>=[]
+    let conv:Vec<u64>=[]
+    let create:Vec<u64>=[]
+    let insert:Vec<u64>=[]
+    let warm:Vec<u64>=[]
+    let sum=0.0f64
+    for i in 1..lines.len() {
+        if lines[i]=="" { continue }
+        let f=std.text.split(lines[i],",")
+        assert f.len()==27
+        if f[0]!=c[0] || f[5]!=c[5] || f[9]!=method { continue }
+        for j in 1u64..7 { assert f[j]==c[j] }
+        assert num(f[7])==times.len() && num(f[15])>0
+        times.push(num(f[15]))
+        sum+=num(f[15]).to_f64()
+        peaks.push(num(f[19]))
+        added.push(num(f[18])-num(f[17]))
+        delta.push(num(f[19])-num(f[17]))
+        read.push(num(f[10]))
+        conv.push(num(f[11]))
+        create.push(num(f[12]))
+        insert.push(num(f[13]))
+        warm.push(num(f[14]))
+    }
+    let mean=sum/8.0
+    let varsum=0.0f64
+    for t in times {
+        let z=t.to_f64()-mean
+        varsum+=z*z
+    }
+    times.sort()
+    peaks.sort()
+    added.sort()
+    delta.sort()
+    read.sort()
+    conv.sort()
+    create.sort()
+    insert.sort()
+    warm.sort()
+    let us=med(times)/num(c[6]).to_f64()/1000.0
+    Summary { us:us,qps:(num(c[4]).to_f64()*1000000.0/us+0.5).to_u64(),
+        cv:100.0*(varsum/8.0).sqrt()/mean,peak:med(peaks),extra:med(delta),add:med(added),
+        read:med(read)/1000.0,conv:med(conv)/1000.0,create:med(create)/1000.0,
+        insert:med(insert)/1000.0,warm:med(warm)/1000.0 }
+}
+
+priv fn chart(title:str,note:str,height:u64) -> std.text.Builder {
+    let s=std.text.Builder.new()
+    s.push_str("<svg xmlns='http://www.w3.org/2000/svg' width='920' height='$height' viewBox='0 0 920 $height' font-family='Helvetica Neue,Arial,sans-serif' font-size='15' fill='#142f42'><rect width='920' height='$height' fill='#f8fafb'/>")
+    s.push_str("<text x='30' y='40' font-size='24' font-weight='bold'>$title</text><text x='30' y='68' fill='#476277'>$note</text>")
+    s
+}
+
+priv fn cell(mut s:std.text.Builder,col:u64,y:u64,ratio:f64) {
+    let x=290+col*200
+    let color=if ratio>=1.0 { "#067561" } else { "#a44225" }
+    let w=if ratio>=1.0 { 96.0*(1.0-1.0/ratio) } else { 96.0*(1.0-ratio) }
+    s.push_str("<text x='$x' y='$y' fill='$color' font-weight='bold'>${fmt(ratio)}×</text><rect x='${x+68}' y='${y-10}' width='96' height='9' fill='#e5ebee'/><rect x='${x+68}' y='${y-10}' width='${fmt(w)}' height='9' fill='$color'/>")
+}
+
+priv fn memline(mut s:std.text.Builder,y:u64,method:str,a:Summary) {
+    let w=(a.peak/1048576.0*4.4).to_u64()
+    let e=(a.extra/1048576.0*4.4).to_u64()
+    s.push_str("<text x='38' y='$y'>$method</text><rect x='132' y='${y-15}' width='$w' height='17' fill='#b9cbd7'/><rect x='${132+w-e}' y='${y-15}' width='$e' height='17' fill='#067561'/><text x='${142+w}' y='$y'>${fmt(a.peak/1048576.0)}  (+${fmt(a.extra/1048576.0)})</text>")
+}
+
+pub fn main() needs { std.sys.Host } fails { std.sys.IoError } {
+    let mode=std.sys.Env.arg(0) ?? ""
+    if mode=="native" || mode=="native-long" { native_report(mode=="native-long")?; return }
+    if (std.sys.Env.arg(0) ?? "")=="compare" { compare()?; return }
+    let control=(std.sys.Env.arg(0) ?? "")=="dispatch"
+    let folder=if control { "results/dispatch" } else { "results" }
+    let cases=std.text.split(std.sys.Fs.read_text("$folder/cases.csv") ?? "","\n")
+    let lines=std.text.split(std.sys.Fs.read_text("$folder/samples.csv") ?? "","\n")
+    assert (control && lines.len()>288 && cases.len()>18) || (!control && lines.len()>832 && cases.len()>38)
+    let speed=chart("Search speed relative to FAISS","Green is faster. Orange is slower. Bar length shows the fractional time saved by the faster method.",1080)
+    speed.push_str("<g font-weight='bold'><text x='30' y='103'>Workload</text><text x='212' y='103'>k</text><text x='290' y='103'>Scalar</text><text x='490' y='103'>Direct SIMD</text><text x='690' y='103'>BLAS</text></g>")
+    let memory=chart("Peak resident memory in MiB","Blue extends to the loaded-input high-water mark. Green shows additional peak RSS after loading.",618)
+    let page=std.text.Builder.new()
+    let phases=std.text.Builder.new()
+    let title=if control { "FAISS BLAS threshold set to zero" } else { "Matched search results" }
+    let guide=if control { "../../REPORT.md" } else { "../REPORT.md" }
+    page.push_str("# $title\n\n[Analysis and definitions]($guide) · [Phases](phases.md) · [Samples](samples.csv)\n\nMedian batch latency in µs, population CV over eight rounds. Speed is FAISS time divided by method time. Memory in MiB. B/row is the increase in RSS high-water mark during add divided by nb. Savings use FAISS as the denominator.\n\n")
+    page.push_str("|Case|k|Path|µs|CV %|Queries/s|Speed ×|Peak|Peak saved %|Extra|Extra saved %|B/row|\n|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n")
+    phases.push_str("# Median phase times in µs\n\nRead includes allocation. Conversion is a reshape and contiguity check for FAISS. Blood reads directly into float32. Warm-up covers two searches.\n\n|Case|k|Path|Read|Conversion|Create|Add|Warm-up|\n|---|---:|---|---:|---:|---:|---:|---:|\n")
+    let row=0u64
+    let my=104u64
+    for i in 1..cases.len() {
+        if cases[i]=="" { continue }
+        let c=std.text.split(cases[i],",")
+        if c[6]=="0" { continue }
+        let name=c[0]
+        let k=c[5]
+        let y=135+row*29
+        row+=1
+        let label=if std.text.starts_with(name,"stock") { "L2  d=${c[3]}  nq=${c[4]}" } else { name.clone() }
+        if row%2==1 { speed.push_str("<rect x='20' y='${y-19}' width='880' height='27' fill='#edf2f5'/>") }
+        speed.push_str("<text x='30' y='$y'>$label</text><text x='212' y='$y'>$k</text>")
+        let refdata=summarize(lines,c,"faiss")
+        let plot=(name=="stock-128-10000" && k=="100") || name=="wide-l2" || name=="batch-ip"
+        if plot {
+            memory.push_str("<text x='30' y='$my' font-weight='bold'>$label   ·   nb=${c[2]}   ·   k=$k</text>")
+            my+=32
+        }
+        for method in std.text.split(c[7],"+") {
+            let a=summarize(lines,c,method)
+            let ratio=refdata.us/a.us
+            let saved=100.0*(1.0-a.peak/refdata.peak)
+            let delta=if refdata.extra==0.0 { "n/a" } else { fmt(100.0*(1.0-a.extra/refdata.extra)) }
+            page.push_str("|$name|$k|$method|${fmt(a.us)}|${fmt(a.cv)}|${a.qps}|${fmt(ratio)}|${fmt(a.peak/1048576.0)}|${fmt(saved)}|${fmt(a.extra/1048576.0)}|$delta|${fmt(a.add/num(c[2]).to_f64())}|\n")
+            phases.push_str("|$name|$k|$method|${fmt(a.read)}|${fmt(a.conv)}|${fmt(a.create)}|${fmt(a.insert)}|${fmt(a.warm)}|\n")
+            if method!="faiss" {
+                let col=if method=="scalar" { 0u64 } else if method=="direct" { 1u64 } else { 2u64 }
+                cell(mut speed,col,y,ratio)
+            }
+            if plot { memline(mut memory,my,method,a); my+=31 }
+        }
+        if plot { my+=24 }
+    }
+    assert (control && row==18) || (!control && row==32)
+    speed.push_str("</svg>")
+    memory.push_str("</svg>")
+    if !control {
+        std.sys.Fs.write_atomic("$folder/speed.svg",speed.view_of())?
+        std.sys.Fs.write_atomic("$folder/memory.svg",memory.view_of())?
+    }
+    std.sys.Fs.write_atomic("$folder/tables.md",page.view_of())?
+    std.sys.Fs.write_atomic("$folder/phases.md",phases.view_of())?
+}

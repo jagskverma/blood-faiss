@@ -1,0 +1,41 @@
+namespace cli
+
+priv fn show(out:flat.Matches,k:u64) needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("query,rank,id,score\n")?
+    for i in 0..out.ids.len() {
+        std.sys.Stdio.write_out("${i/k},${i%k+1},${out.ids[i]},${out.distances[i]}\n")?
+    }
+}
+
+priv fn run() needs { std.sys.Host,flat.Accelerate,files.Input } fails { std.sys.IoError } {
+    let m=files.arg(0)
+    if m=="" {
+        let index=flat.create(2,.L2)
+        flat.add(mut index,[1.0f32,0.0,0.0,2.0])
+        flat.add(mut index,[0.0f32,0.0])
+        show(flat.search(index,[0.0f32,0.0,0.0,1.8],2,.Direct),2)?
+        return
+    }
+    let mode=files.arg(1)
+    let d=files.number(2)
+    let n=std.num.parse_u64(files.arg(3)) ?? 18446744073709551615u64
+    let nq=std.num.parse_u64(files.arg(4)) ?? 18446744073709551615u64
+    let k=files.number(5)
+    if (m!="ip" && m!="l2") || (mode!="direct" && mode!="scalar" && mode!="blas") ||
+       d==0 || d>2147483647 || k==0 || files.arg(7)=="" || files.arg(8)!="" ||
+       n>2305843009213693951/d || nq>2305843009213693951/d || (nq>0 && k>768614336404564650/nq) {
+        std.sys.Stdio.eprintln("usage: flat l2|ip scalar|direct|blas D NB NQ K database.f32 queries.f32")
+        std.sys.Process.exit(2)
+        return
+    }
+    let index=flat.create(d,files.metric(m))
+    flat.add(mut index,files.load(files.arg(6),n*d))
+    let q=files.load(files.arg(7),nq*d)
+    show(flat.search(index,q,k,files.path(mode)),k)?
+}
+
+pub fn main() needs { std.sys.Host } fails { std.sys.IoError } {
+    provide { std.Unsafe } {
+        provide { flat.Accelerate,files.Input } { run()? }
+    }
+}

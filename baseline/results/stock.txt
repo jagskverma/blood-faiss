@@ -1,0 +1,53 @@
+************ nthread= 1
+*********** nq= 100
+========== d= 16
+dataset in dimension 16, with metric L2, size: Q 100 B 10000 T 0
+search k=  1 t=1.241 ms (± 0.0157)
+search k= 10 t=1.499 ms (± 0.0587)
+search k=100 t=3.627 ms (± 0.0394)
+========== d= 32
+dataset in dimension 32, with metric L2, size: Q 100 B 10000 T 0
+search k=  1 t=1.722 ms (± 0.0154)
+search k= 10 t=1.976 ms (± 0.0459)
+search k=100 t=4.121 ms (± 0.0350)
+========== d= 64
+dataset in dimension 64, with metric L2, size: Q 100 B 10000 T 0
+search k=  1 t=3.022 ms (± 0.0237)
+search k= 10 t=3.401 ms (± 0.0583)
+search k=100 t=6.156 ms (± 0.7374)
+========== d= 128
+dataset in dimension 128, with metric L2, size: Q 100 B 10000 T 0
+search k=  1 t=6.001 ms (± 0.0620)
+search k= 10 t=6.453 ms (± 0.0707)
+search k=100 t=8.723 ms (± 0.0717)
+restab=
+ 1.24124	1.49941	3.62697
+1.72204	1.97563	4.12062
+3.02193	3.40083	6.15612
+6.00126	6.45313	8.72287
+*********** nq= 10000
+========== d= 16
+dataset in dimension 16, with metric L2, size: Q 10000 B 10000 T 0
+search k=  1 t=0.058 s (± 0.0002)
+search k= 10 t=0.072 s (± 0.0002)
+search k=100 t=0.253 s (± 0.0008)
+========== d= 32
+dataset in dimension 32, with metric L2, size: Q 10000 B 10000 T 0
+search k=  1 t=0.059 s (± 0.0002)
+search k= 10 t=0.080 s (± 0.0051)
+search k=100 t=0.266 s (± 0.0044)
+========== d= 64
+dataset in dimension 64, with metric L2, size: Q 10000 B 10000 T 0
+search k=  1 t=0.066 s (± 0.0022)
+search k= 10 t=0.080 s (± 0.0023)
+search k=100 t=0.265 s (± 0.0019)
+========== d= 128
+dataset in dimension 128, with metric L2, size: Q 10000 B 10000 T 0
+search k=  1 t=0.075 s (± 0.0026)
+search k= 10 t=0.091 s (± 0.0062)
+search k=100 t=0.270 s (± 0.0029)
+restab=
+ 0.057891	0.0723956	0.253198
+0.0591139	0.0795471	0.265568
+0.0664384	0.0801109	0.265094
+0.0753259	0.0911475	0.270485

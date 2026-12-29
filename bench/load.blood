@@ -1,0 +1,28 @@
+namespace lab
+
+// Ten-core measurement host. Charge persistent macOS media indexing against
+// the total budget even when it alone exceeds one core. No process changes.
+priv fn quiet() -> str needs { std.sys.Host } fails { std.sys.IoError } {
+    let tries=0u64
+    while true {
+        let cmd=std.sys.command("/bin/ps")
+        cmd.args=["-A","-o","pcpu=,ucomm=","-r"]
+        let out=std.sys.Process.run_status(cmd)?
+        assert out.status is .Code { code:0 }
+        let top=0.0f64
+        let total=0.0f64
+        for line in std.text.split(out.stdout,"\n") {
+            let fields=std.text.split_whitespace(line)
+            if fields.len()==0 { continue }
+            let usage=std.num.parse_f64(fields[0]) ?? 1000.0
+            total+=usage
+            if usage>top && (fields.len()<2 || fields[1]!="mediaanalysisd") { top=usage }
+        }
+        assert total>0.0
+        if top<95.0 && total<340.0 { return "$top,$tries,$total" }
+        if tries%10==0 { std.sys.Stdio.eprintln("Waiting for host, busiest $top%, total $total%") }
+        tries+=1
+        std.sys.Clock.sleep(std.time.seconds(3))
+    }
+    ""
+}

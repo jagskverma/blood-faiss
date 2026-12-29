@@ -1,0 +1,47 @@
+Call graph:
+    1449 Thread_8073005   DispatchQueue_1: com.apple.main-thread  (serial)
+      1057 start  (in dyld) + 6652  [0x195688d7c]
+      + 1057 main  (in before) + 84  [0x1007d3f18]
+      +   1057 ???  (in before)  load address 0x1007c0000 + 0x5b04  [0x1007c5b04]
+      +     302 ???  (in before)  load address 0x1007c0000 + 0x2828  [0x1007c2828]
+      +     211 ???  (in before)  load address 0x1007c0000 + 0x27d0  [0x1007c27d0]
+      +     115 ???  (in before)  load address 0x1007c0000 + 0x2814  [0x1007c2814]
+      +     110 ???  (in before)  load address 0x1007c0000 + 0x27f4  [0x1007c27f4]
+      +     100 ???  (in before)  load address 0x1007c0000 + 0x27e0  [0x1007c27e0]
+      +     74 ???  (in before)  load address 0x1007c0000 + 0x2808  [0x1007c2808]
+      +     39 ???  (in before)  load address 0x1007c0000 + 0x2844  [0x1007c2844]
+      +     16 ???  (in before)  load address 0x1007c0000 + 0x280c  [0x1007c280c]
+      +     16 ???  (in before)  load address 0x1007c0000 + 0x2838  [0x1007c2838]
+      +     11 ???  (in before)  load address 0x1007c0000 + 0x281c  [0x1007c281c]
+      +     9 ???  (in before)  load address 0x1007c0000 + 0x27d4  [0x1007c27d4]
+      +     9 ???  (in before)  load address 0x1007c0000 + 0x2860  [0x1007c2860]
+      +     6 ???  (in before)  load address 0x1007c0000 + 0x27ec  [0x1007c27ec]
+      +     6 ???  (in before)  load address 0x1007c0000 + 0x282c  [0x1007c282c]
+      +     5 ???  (in before)  load address 0x1007c0000 + 0x2820  [0x1007c2820]
+      +     5 ???  (in before)  load address 0x1007c0000 + 0x283c  [0x1007c283c]
+      +     4 ???  (in before)  load address 0x1007c0000 + 0x2758  [0x1007c2758]
+      +     4 ???  (in before)  load address 0x1007c0000 + 0x2818  [0x1007c2818]
+      +     3 ???  (in before)  load address 0x1007c0000 + 0x26dc  [0x1007c26dc]
+      +     ! 3 cblas_sgemm  (in libBLAS.dylib) + 920  [0x1b92fb000]
+      +     !   3 APL_sgemm  (in libBLAS.dylib) + 1508  [0x1b8df26b8]
+      +     !     3 ???  (in libBLAS.dylib)  load address 0x1b8c6d000 + 0x8a6dc  [0x1b8cf76dc]
+      +     !       3 xzm_segment_group_free_chunk  (in libsystem_malloc.dylib) + 624  [0x19705d798]
+      +     !         3 _xzm_segment_group_segment_span_free_coalesce  (in libsystem_malloc.dylib) + 248  [0x19705dd9c]
+      +     !           3 _xzm_segment_group_span_mark_used  (in libsystem_malloc.dylib) + 124  [0x19705f7e8]
+      +     !             3 _xzm_reclaim_mark_used  (in libsystem_malloc.dylib) + 124  [0x19705c3e8]
+      +     !               3 _xzm_reclaim_mark_used_locked  (in libsystem_malloc.dylib) + 60  [0x19705eef4]
+Sort by top of stack, same collapsed (when >= 5):
+        ???  (in before)  load address 0x1007c0000 + 0x2828  [0x1007c2828]        302
+        ???  (in libBLAS.dylib)  load address 0x1b8c6d000 + 0x4f0948  [0x1b915d948]        256
+        ???  (in before)  load address 0x1007c0000 + 0x27d0  [0x1007c27d0]        211
+        ???  (in before)  load address 0x1007c0000 + 0x2814  [0x1007c2814]        115
+        ???  (in before)  load address 0x1007c0000 + 0x27f4  [0x1007c27f4]        110
+        ???  (in before)  load address 0x1007c0000 + 0x27e0  [0x1007c27e0]        100
+        ???  (in before)  load address 0x1007c0000 + 0x2808  [0x1007c2808]        74
+        ???  (in before)  load address 0x1007c0000 + 0x2844  [0x1007c2844]        39
+        ???  (in libBLAS.dylib)  load address 0x1b8c6d000 + 0x4f0934  [0x1b915d934]        27
+        ???  (in libBLAS.dylib)  load address 0x1b8c6d000 + 0x4f0964  [0x1b915d964]        27
+        ???  (in before)  load address 0x1007c0000 + 0x280c  [0x1007c280c]        16
+        ???  (in before)  load address 0x1007c0000 + 0x2838  [0x1007c2838]        16
+        ???  (in libBLAS.dylib)  load address 0x1b8c6d000 + 0x4f09a0  [0x1b915d9a0]        13
+        ???  (in before)  load address 0x1007c0000 + 0x281c  [0x1007c281c]        11

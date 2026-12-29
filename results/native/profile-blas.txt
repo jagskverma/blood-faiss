@@ -1,0 +1,47 @@
+Call graph:
+    749 Thread_8383812   DispatchQueue_1: com.apple.main-thread  (serial)
+      499 start  (in dyld) + 6652  [0x195688d7c]
+      + 499 main  (in lab) + 84  [0x1042b6518]
+      +   499 ???  (in lab)  load address 0x10429c000 + 0x96a4  [0x1042a56a4]
+      +     95 ???  (in lab)  load address 0x10429c000 + 0x3e78  [0x10429fe78]
+      +     75 ???  (in lab)  load address 0x10429c000 + 0x3e70  [0x10429fe70]
+      +     59 ???  (in lab)  load address 0x10429c000 + 0x3f08  [0x10429ff08]
+      +     31 ???  (in lab)  load address 0x10429c000 + 0x3de8  [0x10429fde8]
+      +     29 ???  (in lab)  load address 0x10429c000 + 0x3e64  [0x10429fe64]
+      +     25 ???  (in lab)  load address 0x10429c000 + 0x3dcc  [0x10429fdcc]
+      +     20 ???  (in lab)  load address 0x10429c000 + 0x3e04  [0x10429fe04]
+      +     19 ???  (in lab)  load address 0x10429c000 + 0x3dc8  [0x10429fdc8]
+      +     17 ???  (in lab)  load address 0x10429c000 + 0x3f98  [0x10429ff98]
+      +     14 ???  (in lab)  load address 0x10429c000 + 0x3e5c  [0x10429fe5c]
+      +     13 ???  (in lab)  load address 0x10429c000 + 0x3fa4  [0x10429ffa4]
+      +     12 ???  (in lab)  load address 0x10429c000 + 0x3e50  [0x10429fe50]
+      +     12 ???  (in lab)  load address 0x10429c000 + 0x3f78  [0x10429ff78]
+      +     10 ???  (in lab)  load address 0x10429c000 + 0x3dd4  [0x10429fdd4]
+      +     10 ???  (in lab)  load address 0x10429c000 + 0x3dfc  [0x10429fdfc]
+      +     7 ???  (in lab)  load address 0x10429c000 + 0x3c9c  [0x10429fc9c]
+      +     5 ???  (in lab)  load address 0x10429c000 + 0x3c78  [0x10429fc78]
+      +     5 ???  (in lab)  load address 0x10429c000 + 0x3e10  [0x10429fe10]
+      +     5 ???  (in lab)  load address 0x10429c000 + 0x3f4c  [0x10429ff4c]
+      +     4 ???  (in lab)  load address 0x10429c000 + 0x2b90  [0x10429eb90]
+      +     4 ???  (in lab)  load address 0x10429c000 + 0x3f24  [0x10429ff24]
+      +     4 ???  (in lab)  load address 0x10429c000 + 0x3f54  [0x10429ff54]
+      +     3 ???  (in lab)  load address 0x10429c000 + 0x3f88  [0x10429ff88]
+      +     2 ???  (in lab)  load address 0x10429c000 + 0x357c  [0x10429f57c]
+      +     ! 2 cblas_sgemm  (in libBLAS.dylib) + 920  [0x1b92fb000]
+      +     !   2 APL_sgemm  (in libBLAS.dylib) + 1508  [0x1b8df26b8]
+      +     !     1 ???  (in libBLAS.dylib)  load address 0x1b8c6d000 + 0x8a670  [0x1b8cf7670]
+Sort by top of stack, same collapsed (when >= 5):
+        ???  (in libBLAS.dylib)  load address 0x1b8c6d000 + 0x4f0238  [0x1b915d238]        147
+        ???  (in lab)  load address 0x10429c000 + 0x3e78  [0x10429fe78]        95
+        ???  (in lab)  load address 0x10429c000 + 0x3e70  [0x10429fe70]        75
+        ???  (in lab)  load address 0x10429c000 + 0x3f08  [0x10429ff08]        59
+        ???  (in libBLAS.dylib)  load address 0x1b8c6d000 + 0x4f0254  [0x1b915d254]        39
+        ???  (in lab)  load address 0x10429c000 + 0x3de8  [0x10429fde8]        31
+        ???  (in lab)  load address 0x10429c000 + 0x3e64  [0x10429fe64]        29
+        ???  (in lab)  load address 0x10429c000 + 0x3dcc  [0x10429fdcc]        25
+        ???  (in lab)  load address 0x10429c000 + 0x3e04  [0x10429fe04]        20
+        ???  (in lab)  load address 0x10429c000 + 0x3dc8  [0x10429fdc8]        19
+        ???  (in libBLAS.dylib)  load address 0x1b8c6d000 + 0x4f0288  [0x1b915d288]        18
+        ???  (in lab)  load address 0x10429c000 + 0x3f98  [0x10429ff98]        17
+        ???  (in lab)  load address 0x10429c000 + 0x3e5c  [0x10429fe5c]        14
+        ???  (in lab)  load address 0x10429c000 + 0x3fa4  [0x10429ffa4]        13

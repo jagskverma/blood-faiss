@@ -1,0 +1,54 @@
+namespace report
+
+// The library and benchmark reservoir settings select the same handler
+// for k=1 and k>=100. Only count a separate timing when the paths differ.
+priv fn native_report(extended:bool) needs { std.sys.Host } fails { std.sys.IoError } {
+    let folder=if extended { "results/native/long" } else { "results/native" }
+    let guide=if extended { "../../../NATIVE.md" } else { "../../NATIVE.md" }
+    let lines=std.text.split(std.sys.Fs.read_text("$folder/samples.csv") ?? "","\n")
+    let cases=std.text.split(std.sys.Fs.read_text("$folder/cases.csv") ?? "","\n")
+    assert lines.len()>(if extended { 512u64 } else { 896u64 })
+    let page=std.text.Builder.new()
+    let details=std.text.Builder.new()
+    let svg=chart("Blood versus native C++ FAISS","Single thread  /  Accelerate BLAS  /  10,000 indexed vectors  /  squared L2  /  median of eight rounds",752)
+    page.push_str("# Native C++ comparison\n\n[Protocol and findings]($guide) · [Variance, throughput and memory](details.md) · [Raw timings](samples.csv) · [Idle checks](load.csv)\n\nMedian µs per batch. C++ and Python use the upstream benchmark’s reservoir switch of 5. Default uses 100. A shared value means that k takes the same path under both settings. Speed is C++ time divided by Blood time.\n\n")
+    page.push_str("|Metric|nb|D|nq|k|C++|Default C++|Python|Blood|vs C++|vs default|\n|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n")
+    details.push_str("# All native comparison samples by case\n\n[Summary](tables.md). Median µs per batch, population coefficient of variation, throughput, median peak and incremental RSS in MiB, and median add and two-call warm-up time in µs. cpp is native at the benchmark setting. default is native with the library’s reservoir switch. faiss is the Python wrapper. blas is Blood.\n\n")
+    details.push_str("|Case|k|Path|µs|CV %|Queries/s|Peak|Extra|Add|Warm-up|\n|---|---:|---|---:|---:|---:|---:|---:|---:|---:|\n")
+    let total=0u64
+    for i in 1..cases.len() {
+        if cases[i]=="" { continue }
+        let c=std.text.split(cases[i],",")
+        let refdata=summarize(lines,c,"cpp")
+        let b=summarize(lines,c,"blas")
+        let py=summarize(lines,c,"faiss")
+        let distinct=std.text.split(c[7],"+").len()==4
+        let normal=if distinct { summarize(lines,c,"default").us } else { refdata.us }
+        let def=if distinct { fmt(normal) } else { "shared" }
+        let speed=refdata.us/b.us
+        page.push_str("|${c[1]}|${c[2]}|${c[3]}|${c[4]}|${c[5]}|${fmt(refdata.us)}|$def|${fmt(py.us)}|${fmt(b.us)}|${fmt(speed)}×|${fmt(normal/b.us)}×|\n")
+        for method in std.text.split(c[7],"+") {
+            let a=summarize(lines,c,method)
+            details.push_str("|${c[0]}|${c[5]}|$method|${fmt(a.us)}|${fmt(a.cv)}|${a.qps}|${fmt(a.peak/1048576.0)}|${fmt(a.extra/1048576.0)}|${fmt(a.insert)}|${fmt(a.warm)}|\n")
+        }
+        if total<24 && !extended {
+            let y=134+(total/12)*302+((total%12)/3)*56
+            let x=213+(total%3)*224
+            if total%12==0 {
+                svg.push_str("<g font-weight='bold'><text x='30' y='${y-23}'>${c[4]} queries</text><text x='213' y='${y-23}'>k = 1</text><text x='437' y='${y-23}'>k = 10</text><text x='661' y='${y-23}'>k = 100</text></g>")
+            }
+            if total%3==0 {
+                svg.push_str("<text x='30' y='${y+20}' font-weight='bold'>D = ${c[3]}</text>")
+            }
+            let color=if speed>1.0 { "#05745b" } else { "#ab441d" }
+            let w=(speed*36.0).to_u64()
+            svg.push_str("<text x='$x' y='${y+20}' fill='$color' font-weight='bold'>${fmt(speed)}×</text><rect x='${x+62}' y='${y+8}' height='13' width='$w' fill='$color'/><path d='M${x+98} ${y+3}v23' stroke='#203340'/>")
+        }
+        total+=1
+    }
+    assert total==(if extended { 18u64 } else { 32u64 })
+    svg.push_str("<text x='30' y='680'>C++ latency divided by Blood latency. The tick marks equal time. Green favors Blood.</text><text x='30' y='709' fill='#476277'>FAISS uses the upstream benchmark’s reservoir switch of 5. See tables for the library default.</text></svg>")
+    std.sys.Fs.write_atomic("$folder/tables.md",page.view_of())?
+    std.sys.Fs.write_atomic("$folder/details.md",details.view_of())?
+    if !extended { std.sys.Fs.write_atomic("$folder/relative.svg",svg.view_of())? }
+}

@@ -1,0 +1,31 @@
+// For nonnegative L2 the float32 bit pattern is already ordered.
+// Break equal-score ties by ID in the low half. The sign bit stays clear.
+priv fn pair(x:f32,id:u64) -> i64 {
+    (x.to_bits().to_i64()<<32) | id.to_i64()
+}
+
+priv fn unscore(key:i64) -> f32 { std.f32.from_bits((key>>32).to_u32()) }
+
+priv fn replace_max(mut keys:[i64],n:u64,root:u64,x:i64) {
+    let p=root
+    while 2*p+1<n {
+        let c=2*p+1
+        if c+1<n && keys[c+1]>keys[c] { c+=1 }
+        if keys[c]<=x { break }
+        keys[p]=keys[c]
+        p=c
+    }
+    keys[p]=x
+}
+
+priv fn unpack(mut ds:[f32],mut keys:[i64]) {
+    let end=keys.len()
+    while end>0 {
+        let worst=keys[0]
+        end-=1
+        let x=keys[end]
+        ds[end]=unscore(worst)
+        keys[end]=worst&4294967295
+        if end>0 { replace_max(mut keys,end,0,x) }
+    }
+}

@@ -1,0 +1,5 @@
+results 832 samples, 104 rows. Input hashes, rotation, checksums, times and ratios verified.
+CPU/wall median 0.999 range 0.2749 1.0023
+results/dispatch 288 samples, 36 rows. Input hashes, rotation, checksums, times and ratios verified.
+CPU/wall median 1.0001 range 0.3344 1.0017
+24 stock rows and 3 SVG files verified.

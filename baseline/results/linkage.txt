@@ -1,0 +1,36 @@
+Staged Blood inputs match
+Scout bench and source match. Wheel and source dataset module and notices match.
+build/flat:
+	/System/Library/Frameworks/Accelerate.framework/Versions/A/Accelerate (compatibility version 1.0.0, current version 4.0.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)
+_cblas_sgemm
+_fopen
+_fread
+build/lab:
+	/System/Library/Frameworks/Accelerate.framework/Versions/A/Accelerate (compatibility version 1.0.0, current version 4.0.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)
+_cblas_sgemm
+_fopen
+_fread
+_fwrite
+_getrusage
+build/report:
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)
+Blood flags --release --opt 3
+f4dee5d0fe85732e7f61c119f71600cb3e0b311280a66391dd26f950f366bb7c  cli.blood
+9a1ff8f0c4d8a6dab02476c95ccdf1941ea986c221a7c8abe3ba90138eda5307  files.blood
+82ad9a8c99c1c2be828e5d7f22dce6e00bd815cfbbf3ce71f35a9358d912acee  flat.blood
+4b0eed71d667549d0a377459ad77adecdc001199b9dfec68c09b76c2c6003bab  package.blood
+70584f205cd8784177fb230f80979eaa3708aafd748d44f0cabdd5a1824e1afb  verify.blood
+b635a2ba84f92bb0f378b89d6339577ff4026c1473009bac2c8fd953300ee3da  bench/lab.blood
+393f259cc48b2c4150f8cf97a75ab43bae1353bcb62e25d4de998a8c5849669e  bench/load.blood
+c09b093108970bce6a5efb58c3b0923945624bbbe1e0ab35934ad7442a384e0f  bench/package.blood
+ef6f7f0e850ac0bedf92740bdcf5944e701803c88cd27ecc1e82adfa44ffcbc4  bench/worker.blood
+068997011aabc643cc594b7bd83d6c1d662ec8c2ed4ac7f012934b4f4aaeda48  report/package.blood
+41bc8f47091c8fd45756e15741d9ff95714f5cb56282b0e619daa129691a4b68  report/report.blood
+c1e1d5de43fa9d88b34017a033b70ef445247fe441244ad081738f619a082415  comparison/adapter.py
+cf8214d06c102984722db0758c12d877209164506baf59416090eeed1899966d  comparison/check.py
+37dcab391db98f25b69ff7c13f19c4d9e5f8db1a7adc84fc32390b71eb50bb33  Makefile
+e3d38963b1d44b9e73f9cd41b665e7d5f700d5ccb6ea420cbbc7ec5258312d8b  build/flat
+bbdd68c679a4cc3d7e038b4b7fb9a96ab8bbc1ae2ebb15b141e359b30c5c7751  build/lab
+5483e6575d5a23b98a7f0daf9dbfde78104ad42f8fc327795742ccbde55fbe78  build/report

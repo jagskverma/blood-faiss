@@ -1,0 +1,160 @@
+namespace lab
+
+// Darwin PROCESSOR_CPU_LOAD_INFO returns user, system, idle and nice
+// ticks for each core. Read fresh counters even for short-lived workers.
+priv extern service HostLoad {
+    fn port() -> u32 = "mach_host_self";
+    fn task() -> u32 = "mach_task_self";
+    fn ticks(port:u32,kind:i32,@ptr mut cores:[u32],@ptr mut data:[u64],@ptr mut count:[u32]) -> i32 = "host_processor_info";
+    fn copy(@ptr mut dst:[u32],src:u64,bytes:u64) -> u64 = "memcpy";
+    fn release(task:u32,addr:u64,bytes:u64) -> i32 = "mach_vm_deallocate";
+}
+
+priv fn read_load(port:u32) -> [u32;4] needs { HostLoad } {
+    let cores=[0u32;1]
+    let ptr=[0u64;1]
+    let count=[0u32;1]
+    assert HostLoad.ticks(port,2,mut cores,mut ptr,mut count)==0
+    let bytes=count[0].to_u64()*4
+    assert cores[0]==10 && count[0]==40 && ptr[0]!=0
+    let ticks=[0u32;40]
+    let copied=HostLoad.copy(mut ticks,ptr[0],bytes)
+    assert copied!=0 && HostLoad.release(HostLoad.task(),ptr[0],bytes)==0
+    let data=[0u32;4]
+    for i in 0u64..40 { data[i%4]=data[i%4].wrapping_add(ticks[i]) }
+    data
+}
+
+priv fn tick_count(a:[u32],b:[u32]) -> u64 {
+    let total=0u64
+    for i in 0u64..4 { total+=b[i].wrapping_sub(a[i]).to_u64() }
+    total
+}
+
+priv fn busy(a:[u32],b:[u32]) -> f64 {
+    let total=tick_count(a,b)
+    if total==0 { return 100.0 }
+    100.0-100.0*b[2].wrapping_sub(a[2]).to_f64()/total.to_f64()
+}
+
+priv fn children() -> i64 needs { Stats } {
+    let buf:[i64;32]=[0;32]
+    assert Stats.rss(-1,mut buf)==0
+    ((buf[0]+buf[2])*1000000+(buf[1]&4294967295)+(buf[3]&4294967295))*1000
+}
+
+priv fn native_cases(extended:bool) -> str {
+    let spec=std.text.Builder.new()
+    spec.push_str("name,metric,nb,d,nq,k,calls,methods\n")
+    for line in std.text.split(cases(false),"\n") {
+        if line=="" { continue }
+        let c=std.text.split(line,",")
+        if c[0]=="name" || c[6]=="0" { continue }
+        // Only 5 <= k < 100 changes handler when the switch moves from 5 to 100.
+        let methods=if c[5]=="7" || c[5]=="10" { "cpp+blas+default+faiss" } else { "cpp+blas+faiss" }
+        if extended && (c[4]=="10000" || c[4]=="2048") { continue }
+        // A second run gives sub-millisecond searches a longer steady workload.
+        let calls=if extended {
+            if c[4]=="1" { "20000" } else if c[4]=="8" { "40" }
+            else if c[4]=="32" { "256" } else if c[5]=="100" { "32" } else { "96" }
+        } else if c[4]=="1" { "2000" } else if c[4]=="100" || c[4]=="32" { "5" } else { c[6].clone() }
+        spec.push_str("forced-native-${c[0]},${c[1]},${c[2]},${c[3]},${c[4]},${c[5]},$calls,$methods\n")
+    }
+    spec.finish()
+}
+
+priv fn native_call(method:str,c:[str],count:str) needs { std.sys.Host } fails { std.sys.IoError } {
+    let args:Vec<str>=[]
+    let program=if method=="blas" { "./build/lab" } else if method=="faiss" { ".venv/bin/python" } else { "./build/native" }
+    if method=="blas" { args.push("worker"); args.push("blas") }
+    else if method=="faiss" { args.push("comparison/adapter.py") }
+    else { args.push(method.clone()) }
+    for i in 0u64..6 { args.push(c[i].clone()) }
+    args.push(count.clone())
+    invoke(program,args)?
+}
+
+priv fn native_sweep(timed:bool) needs { std.sys.Host,HostLoad,Stats } fails { std.sys.IoError } {
+    let extended=files.arg(0)=="native-long"
+    let folder=if extended { "results/native/long" } else { "results/native" }
+    let spec=native_cases(extended)
+    let lines=std.text.split(spec,"\n")
+    std.sys.Fs.write_atomic("$folder/cases.csv",spec)?
+    invoke(".venv/bin/python",["comparison/check.py","prepare",folder.clone()])?
+    for i in 1..lines.len() {
+        if lines[i]=="" { continue }
+        let c=std.text.split(lines[i],",")
+        for method in std.text.split(c[7],"+") {
+            if method!="faiss" { native_call(method,c,"0")? }
+        }
+    }
+    invoke(".venv/bin/python",["comparison/check.py","validate",folder.clone()])?
+    std.sys.Stdio.eprintln("Native preflight passed")
+    if !timed { return }
+    let log=std.text.Builder.new()
+    let loads=std.text.Builder.new()
+    log.push_str("name,metric,nb,d,nq,k,calls,round,position,method,read_ns,convert_ns,create_ns,add_ns,warm2_ns,query_ns,init_rss,loaded_rss,added_rss,peak_rss,checksum,value,cpu_ns,wall_ns,pre_busy_pct,waits,background_pct\n")
+    loads.push_str("name,k,round,attempt,waits,pre_busy_pct,total_busy_pct,child_cpu_ns,elapsed_ns,background_pct,cpu_ok,accepted,pre_ticks,group_ticks\n")
+    let port=HostLoad.port()
+    for r in 0u64..8 {
+        std.sys.Stdio.eprintln("Native round ${r+1}/8")
+        for i in 1..lines.len() {
+            if lines[i]=="" { continue }
+            let c=std.text.split(lines[i],",")
+            let methods=std.text.split(c[7],"+")
+            let attempt=0u64
+            while true {
+                let waits=0u64
+                let pre=100.0f64
+                let pre_ticks=0u64
+                while pre>10.0 {
+                    let a=read_load(port)
+                    std.sys.Clock.sleep(std.time.millis(500))
+                    let b=read_load(port)
+                    pre_ticks=tick_count(a,b)
+                    pre=if pre_ticks>=400 && pre_ticks<=600 { busy(a,b) } else { 100.0f64 }
+                    if pre>10.0 {
+                        if waits%30==0 { std.sys.Stdio.eprintln("Waiting for 90% idle, host busy $pre%") }
+                        waits+=1
+                        std.sys.Clock.sleep(std.time.seconds(1))
+                    }
+                }
+                let group:Vec<str>=[]
+                let ok=true
+                let begin=read_load(port)
+                let prior=children()
+                let t=std.sys.Clock.now()
+                for pos in 0..methods.len() {
+                    let method=methods[(pos+r)%methods.len()]
+                    native_call(method,c,c[6])?
+                    let stats=std.sys.Fs.read_text("build/stats") ?? ""
+                    let parts=std.text.split(stats,",")
+                    assert parts.len()==14
+                    let used=std.num.parse_f64(parts[12]) ?? 0.0f64
+                    let elapsed=std.num.parse_f64(parts[13]) ?? 0.0f64
+                    assert elapsed>0.0
+                    if used/elapsed<0.95 || used/elapsed>1.05 { ok=false }
+                    group.push("${c[0]},${c[1]},${c[2]},${c[3]},${c[4]},${c[5]},${c[6]},$r,$pos,$method,$stats")
+                }
+                let dt=std.sys.Clock.now()-t
+                let child=children()-prior
+                let end=read_load(port)
+                let group_ticks=tick_count(begin,end)
+                let total=busy(begin,end)
+                // A fully busy core contributes 10 percentage points on this M5.
+                let bg=total-10.0*child.to_f64()/dt.to_f64()
+                let expected=dt.to_f64()/1000000.0
+                let pass=ok && bg<=10.0 && group_ticks.to_f64()>=0.8*expected && group_ticks.to_f64()<=1.2*expected
+                loads.push_str("${c[0]},${c[5]},$r,$attempt,$waits,$pre,$total,$child,$dt,$bg,$ok,$pass,$pre_ticks,$group_ticks\n")
+                std.sys.Fs.write_atomic("$folder/load.csv",loads.view_of())?
+                if pass {
+                    for row in group { log.push_str("$row,$pre,$waits,$bg\n") }
+                    break
+                }
+                attempt+=1
+                if attempt%10==0 { std.sys.Stdio.eprintln("Retrying ${c[0]} k=${c[5]}, background $bg%, CPU check $ok") }
+            }
+        }
+        std.sys.Fs.write_atomic("$folder/samples.csv",log.view_of())?
+    }
+}

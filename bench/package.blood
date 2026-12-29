@@ -1,0 +1,9 @@
+Package {
+    name: "flatbench"
+    entry: "lab.main"
+    caps: [.Net, .Random, .Scheduler, .Tty, .Clock, .Fs, .Process, .Env, .Stdio]
+    ffi: Ffi {
+        symbols: ["cblas_sgemm","fopen","fread","fclose","fgetc","fwrite","getrusage","mach_host_self","mach_task_self","host_processor_info","memcpy","mach_vm_deallocate"]
+        macos: Link { frameworks: ["Accelerate"] }
+    }
+}

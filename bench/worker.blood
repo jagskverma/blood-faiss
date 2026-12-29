@@ -1,0 +1,83 @@
+namespace lab
+
+priv extern service Stats {
+    fn rss(who:i32,@ptr mut buf:[i64]) -> i32 = "getrusage";
+    fn floats(@ptr buf:[f32],size:u64,n:u64,f:u64) -> u64 = "fwrite";
+    fn labels(@ptr buf:[i64],size:u64,n:u64,f:u64) -> u64 = "fwrite";
+}
+
+priv fn peak() -> i64 needs { Stats } {
+    let buf:[i64;32]=[0;32]
+    assert Stats.rss(0,mut buf)==0
+    buf[4]
+}
+
+priv fn cpu() -> i64 needs { Stats } {
+    let buf:[i64;32]=[0;32]
+    assert Stats.rss(0,mut buf)==0
+    ((buf[0]+buf[2])*1000000+(buf[1]&4294967295)+(buf[3]&4294967295))*1000
+}
+
+priv fn save(prefix:str,m:flat.Matches) needs { Stats,files.Input } {
+    let a=files.Input.open("$prefix.dist\0","wb\0")
+    let b=files.Input.open("$prefix.ids\0","wb\0")
+    assert a!=0 && b!=0
+    let n=m.ids.len()
+    if n>0 {
+        assert Stats.floats(m.distances,4,n,a)==n
+        assert Stats.labels(m.ids,8,n,b)==n
+    }
+    assert files.Input.close(a)==0 && files.Input.close(b)==0
+}
+
+priv fn worker() needs { std.sys.Host,Stats,flat.Accelerate,files.Input } fails { std.sys.IoError } {
+    let mode=files.arg(1)
+    let path=files.path(mode)
+    let name=files.arg(2)
+    let metric=files.metric(files.arg(3))
+    let n=files.number(4)
+    let d=files.number(5)
+    let nq=files.number(6)
+    let k=files.number(7)
+    let count=files.number(8)
+    let prefix="build/$name"
+    let init=peak()
+    let start=std.sys.Clock.now()
+    let x=files.load("$prefix.x",n*d)
+    let q=files.load("$prefix.q",nq*d)
+    let loaded=std.sys.Clock.now()
+    let base=peak()
+    let t=std.sys.Clock.now()
+    let index=flat.create(d,metric)
+    let made=std.sys.Clock.now()
+    if count==0 {
+        let mid=(n/2)*d
+        flat.add(mut index,x[0..mid])
+        flat.add(mut index,x[mid..x.len()])
+        save("$prefix-$k-$mode",flat.search(index,q,k,path))
+        return
+    }
+    flat.add(mut index,x)
+    let added=std.sys.Clock.now()
+    let stored=peak()
+    let warm=0u64
+    let timed=0u64
+    let checksum=0i64
+    let value=0.0f64
+    let before=cpu()
+    let wall=std.sys.Clock.now()
+    for i in 0..count+2 {
+        let a=std.sys.Clock.now()
+        let out=flat.search(index,q,k,path)
+        let elapsed=std.sys.Clock.now()-a
+        if i<2 { warm+=elapsed } else { timed+=elapsed }
+        let j=(i*7919)%out.ids.len()
+        checksum+=out.ids[j]
+        value+=out.distances[j].to_f64()
+    }
+    let elapsed=std.sys.Clock.now()-wall
+    let used=cpu()-before
+    let high=peak()
+    let stats="${loaded-start},0,${made-t},${added-made},$warm,$timed,$init,$base,$stored,$high,$checksum,$value,$used,$elapsed"
+    std.sys.Fs.write_atomic("build/stats",stats)?
+}

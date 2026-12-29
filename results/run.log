@@ -1,0 +1,90 @@
+Tue Dec 29 10:53:04 UTC 2026
+94.8,0,327.80000000000024
+Waiting for host, busiest 93.7%, total 413.0000000000002%
+89.9,1,208.5999999999999
+89.9,0,208.5999999999999
+93.5,0,204.2
+77.8,0,315.90000000000015
+Waiting for host, busiest 90.1%, total 428.90000000000015%
+72.0,1,315.3000000000003
+./build/lab bench
+Round 1 of 1
+Round 1 of 8
+Waiting for host, busiest 89.5%, total 349.60000000000014%
+Waiting for host, busiest 97.4%, total 228.59999999999988%
+Waiting for host, busiest 107.5%, total 466.8000000000001%
+Waiting for host, busiest 96.7%, total 297.70000000000016%
+Waiting for host, busiest 99.3%, total 183.7%
+Waiting for host, busiest 96.7%, total 327.70000000000005%
+Waiting for host, busiest 97.1%, total 239.9%
+Waiting for host, busiest 87.1%, total 389.00000000000017%
+Waiting for host, busiest 124.8%, total 445.5000000000001%
+Waiting for host, busiest 95.2%, total 248.59999999999997%
+Waiting for host, busiest 97.8%, total 171.59999999999997%
+Waiting for host, busiest 96.4%, total 192.79999999999995%
+Round 2 of 8
+Waiting for host, busiest 96.6%, total 170.99999999999991%
+Waiting for host, busiest 80.7%, total 669.1%
+Waiting for host, busiest 98.2%, total 310.6000000000003%
+Waiting for host, busiest 95.5%, total 206.29999999999987%
+Waiting for host, busiest 96.8%, total 220.9999999999999%
+Waiting for host, busiest 131.6%, total 317.2000000000004%
+Waiting for host, busiest 97.2%, total 201.79999999999995%
+Waiting for host, busiest 99.1%, total 170.5%
+Waiting for host, busiest 122.7%, total 352.20000000000016%
+Waiting for host, busiest 97.8%, total 252.49999999999994%
+Waiting for host, busiest 129.4%, total 215.79999999999995%
+Waiting for host, busiest 203.2%, total 439.99999999999994%
+Waiting for host, busiest 97.0%, total 260.90000000000003%
+Waiting for host, busiest 223.2%, total 442.90000000000026%
+Waiting for host, busiest 120.8%, total 203.29999999999993%
+Waiting for host, busiest 96.7%, total 309.9000000000004%
+Round 3 of 8
+Waiting for host, busiest 111.6%, total 122.0999999999999%
+Waiting for host, busiest 94.5%, total 359.90000000000026%
+Waiting for host, busiest 95.4%, total 326.4000000000002%
+Waiting for host, busiest 249.5%, total 377.8000000000001%
+Waiting for host, busiest 250.1%, total 353.70000000000033%
+Waiting for host, busiest 442.5%, total 643.6000000000001%
+Waiting for host, busiest 248.7%, total 309.7000000000003%
+Round 4 of 8
+Waiting for host, busiest 238.2%, total 363.7000000000003%
+Waiting for host, busiest 244.0%, total 270.8000000000001%
+Waiting for host, busiest 527.1%, total 671.2%
+Waiting for host, busiest 111.9%, total 162.49999999999983%
+Waiting for host, busiest 100.0%, total 195.2%
+Waiting for host, busiest 95.9%, total 129.39999999999995%
+Waiting for host, busiest 176.0%, total 208.19999999999996%
+Waiting for host, busiest 241.9%, total 418.60000000000025%
+Round 5 of 8
+Waiting for host, busiest 228.2%, total 312.70000000000016%
+Waiting for host, busiest 97.9%, total 257.00000000000017%
+Waiting for host, busiest 98.9%, total 354.9000000000003%
+Waiting for host, busiest 281.0%, total 462.8000000000002%
+Waiting for host, busiest 179.1%, total 394.4000000000002%
+Waiting for host, busiest 268.6%, total 416.8000000000004%
+Waiting for host, busiest 126.2%, total 486.2000000000008%
+Waiting for host, busiest 176.2%, total 440.70000000000016%
+Waiting for host, busiest 142.2%, total 406.10000000000025%
+Waiting for host, busiest 98.2%, total 238.39999999999998%
+Round 6 of 8
+Waiting for host, busiest 261.5%, total 375.79999999999995%
+Waiting for host, busiest 280.0%, total 310.9000000000001%
+Waiting for host, busiest 103.2%, total 139.39999999999986%
+Waiting for host, busiest 185.1%, total 238.19999999999996%
+Waiting for host, busiest 98.2%, total 189.29999999999998%
+Waiting for host, busiest 270.2%, total 317.3000000000001%
+Round 7 of 8
+Waiting for host, busiest 284.9%, total 341.8000000000002%
+Waiting for host, busiest 135.8%, total 167.59999999999994%
+Waiting for host, busiest 249.1%, total 327.6000000000003%
+Waiting for host, busiest 192.8%, total 226.39999999999998%
+Round 8 of 8
+Waiting for host, busiest 164.1%, total 291.3000000000003%
+Waiting for host, busiest 265.5%, total 314.60000000000014%
+Waiting for host, busiest 101.0%, total 223.99999999999997%
+mkdir -p build
+cd report && blood --db ../build/reportdb build report.main --release --opt 3 -o ../build/report
+ok: built report.main -> ../build/report
+./build/report
+Tue Dec 29 11:04:33 UTC 2026

@@ -1,0 +1,13 @@
+name,metric,nb,d,nq,k,calls,methods
+forced-16-100,l2,10000,16,100,1,1,faiss+blas
+forced-16-100,l2,10000,16,100,10,1,faiss+blas
+forced-16-100,l2,10000,16,100,100,1,faiss+blas
+forced-32-100,l2,10000,32,100,1,1,faiss+blas
+forced-32-100,l2,10000,32,100,10,1,faiss+blas
+forced-32-100,l2,10000,32,100,100,1,faiss+blas
+forced-64-100,l2,10000,64,100,1,1,faiss+blas
+forced-64-100,l2,10000,64,100,10,1,faiss+blas
+forced-64-100,l2,10000,64,100,100,1,faiss+blas
+forced-128-100,l2,10000,128,100,1,1,faiss+blas
+forced-128-100,l2,10000,128,100,10,1,faiss+blas
+forced-128-100,l2,10000,128,100,100,1,faiss+blas
